@@ -184,7 +184,7 @@ input.cat-name-edit{font:inherit;font-size:1.1rem;font-weight:700;letter-spacing
 <div id="cats"></div>
 <section class="newcat"><h3>Plant a new category</h3><div class="add"><input class="txt" id="newcat" type="text" maxlength="60" placeholder="Camp Kitchen, Spiky Snacks…" autocomplete="off" enterkeyhint="done"><button class="go" id="plant" type="button">Plant it</button></div></section>
 <div id="trail-party" hidden><p class="trail-label">On the trail</p><div id="trail-party-names"></div></div>
-<footer><button id="update-profile-btn" type="button">Update your trail name</button><button id="reset" type="button">Unpack everything</button>Stay hydrated, wanderer. The desert doesn’t refill itself.</footer>
+<footer><button id="update-profile-btn" type="button">Update your trail name</button><button id="logout-btn" type="button">Switch hiker</button><button id="reset" type="button">Unpack everything</button>Stay hydrated, wanderer. The desert doesn’t refill itself.</footer>
 </main>
 <div id="user-setup" hidden role="dialog" aria-label="Set up your trail name">
   <div id="user-panel">
@@ -525,6 +525,7 @@ render();
     if(e.key==='Enter'){e.preventDefault();document.getElementById('user-save-btn').click()}
   };
   document.getElementById('update-profile-btn').onclick=openUserModal;
+  document.getElementById('logout-btn').onclick=function(){currentUser=null;try{localStorage.removeItem(USER_KEY)}catch(e){}openUserModal();};
 })();
 
 /* ---- Easter egg: Second Breakfast ---- */

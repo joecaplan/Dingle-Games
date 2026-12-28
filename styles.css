@@ -258,17 +258,16 @@ body {
   flex-direction: column;
   flex: 1;
   width: 100%;
-  min-height: 0;
+  overflow: hidden;
 }
 
-
 #lists-frame {
-  flex: 1;
   border: none;
   width: 100%;
   display: block;
-  height: 100%;
-  min-height: calc(100vh - 160px);
+  height: 0;
+  flex: 1;
+  min-height: calc(100svh - 160px);
 }
 
 /* ── Footer ── */

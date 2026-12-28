@@ -951,9 +951,16 @@
       titleEl.style.marginBottom = '';
       backBtn.classList.remove('visible');
       nextPuzzleBtn.classList.remove('visible');
+
+      let entry = fullSchedule[currentDateKey];
+      if (!entry) {
+        const _sk = Object.keys(fullSchedule).sort();
+        const _fk = _sk.filter(k => k <= currentDateKey).pop() || _sk[_sk.length - 1];
+        currentDateKey = _fk;
+        entry = fullSchedule[_fk];
+      }
       dateEl.textContent = formatDate(currentDateKey);
 
-      const entry = fullSchedule[currentDateKey];
       const all = [entry.answer, ...entry.decoys];
       shuffle(all);
       currentAnswers = all;
@@ -1359,7 +1366,8 @@
 
     // ─── Bootstrap ────────────────────────────────────────────────────────────
 
-    fetch('https://raw.githubusercontent.com/joecaplan/Dingle-Games/master/mosaics/schedule.json')
+    fetch('./schedule.json')
+      .then(r => r.ok ? r : fetch('https://raw.githubusercontent.com/joecaplan/Dingle-Games/master/mosaics/schedule.json').then(r2 => { if (!r2.ok) throw new Error(r2.status); return r2; }))
       .then(r => r.json())
       .then(schedule => {
         fullSchedule = schedule;
@@ -1367,12 +1375,16 @@
         currentDateKey = key;
         dateEl.textContent = formatDate(key);
 
-        const entry = schedule[key];
+        let entry = schedule[key];
         if (!entry) {
-          noPuzzleEl.style.display = 'block';
-          document.getElementById('attempts-dots').style.display = 'none';
-          document.getElementById('canvas-wrap').style.display = 'none';
-        } else {
+          const _sk = Object.keys(schedule).sort();
+          const _fk = _sk.filter(k => k <= key).pop() || _sk[_sk.length - 1];
+          entry = schedule[_fk];
+          currentDateKey = _fk;
+          dateEl.textContent = formatDate(_fk);
+        }
+
+        if (entry) {
           const all = [entry.answer, ...entry.decoys];
           shuffle(all);
           currentAnswers = all;
@@ -1386,6 +1398,10 @@
           }
         }
 
+        const todayState = loadState(key, false);
+        if (getPastKeys().length > 0 && todayState && (todayState.won || todayState.lost)) {
+          openArchiveBtn.classList.add('visible');
+        }
       })
       .catch(() => {
         messageEl.textContent = 'Could not load schedule.';
