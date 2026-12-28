@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tiles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Mono&display=swap">
+  <link rel="icon" type="image/png" href="/assets/PNGs/DG_Flavicon.png">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --gray: #1a1a1a;
+      --bg: #f5f0e8;
+      --muted-green-bg: #dde8dd;
+      --muted-green-border: #5a8a5a;
+      --muted-green-text: #3a6a3a;
+      --muted-red-bg: #ecdcdc;
+      --muted-red-border: #a05a5a;
+      --muted-red-text: #7a3a3a;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 12px 60px;
+      font-family: 'PT Mono', monospace;
+      color: var(--gray);
+    }
+
+    @media (max-width: 400px) {
+      body { padding: 16px 8px 48px; }
+      h1   { font-size: 1.3rem; letter-spacing: 2px; }
+      #answers { grid-template-columns: 1fr; }
+    }
+
+    /* ── Home link + top nav ── */
+    #top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 512px;
+      margin-bottom: 16px;
+    }
+    #home-btn {
+      padding: 6px 14px;
+      background: var(--bg);
+      border: 2px solid var(--gray);
+      border-radius: 7px;
+      color: var(--gray);
+      font-family: 'PT Mono', monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+      transition: background 0.12s;
+    }
+    #home-btn:hover { background: #ede8de; }
+    #archive-top-btn {
+      padding: 6px 14px;
+      background: var(--bg);
+      border: 2px solid var(--gray);
+      border-radius: 7px;
+      color: var(--gray);
+      font-family: 'PT Mono', monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: background 0.12s;
+    }
+    #archive-top-btn:hover { background: #ede8de; }
+
+    /* ── Archive back button ── */
+    #back-btn {
+      display: none;
+      margin-bottom: 16px;
+      padding: 6px 14px;
+      background: var(--bg);
+      border: 2px solid var(--gray);
+      border-radius: 7px;
+      color: var(--gray);
+      font-family: 'PT Mono', monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: background 0.12s;
+    }
+    #back-btn:hover { background: #ede8de; }
+    #back-btn.visible { display: inline-block; }
+
+    /* ── Archive title tag ── */
+    h1 .archive-tag {
+      background: var(--gray);
+      color: var(--bg);
+      border-radius: 4px;
+      padding: 1px 8px;
+      margin-left: 4px;
+      font-size: 0.85em;
+    }
+
+    /* ── Next puzzle button ── */
+    #next-puzzle-btn { display: none; }
+    #next-puzzle-btn.visible { display: block; }
+
+    h1 {
+      margin: 0 0 2px;
+      font-size: 1.8rem;
+      letter-spacing: 4px;
+      color: var(--gray);
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    #date-label {
+      margin: 0 0 4px;
+      font-size: 0.82rem;
+      color: var(--gray);
+      opacity: 0.5;
+      letter-spacing: 1px;
+    }
+
+    /* ── Attempt dots ── */
+    #attempts-dots {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      margin-bottom: 0;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid var(--gray);
+      background: transparent;
+      transition: background 0.25s, border-color 0.25s;
+    }
+    .dot.used { background: var(--muted-red-border); border-color: var(--muted-red-border); }
+
+    /* ── Tile grid ── */
+    #grid-wrap {
+      margin-top: 14px;
+      width: 100%;
+      max-width: 512px;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    #tile-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 64px);
+      gap: 2px;
+      background: var(--gray);
+      border: 2px solid var(--gray);
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .tile-wrapper {
+      width: 64px;
+      height: 64px;
+      overflow: hidden;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .tile-wrapper canvas {
+      display: block;
+      width: 64px;
+      height: 64px;
+      transform-origin: center center;
+      transition: transform 0.22s ease-out;
+    }
+
+    .tile-wrapper:hover canvas {
+      filter: brightness(0.93);
+    }
+
+    .tile-wrapper.dragging canvas { opacity: 0.4; }
+    .tile-wrapper.drag-over { box-shadow: inset 0 0 0 3px var(--gray); }
+
+    /* ── Answer grid ── */
+    #answers {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      max-width: 512px;
+      margin-top: 12px;
+    }
+
+    .answer-btn {
+      padding: 14px 8px;
+      background: var(--bg);
+      border: 2px solid var(--gray);
+      border-radius: 8px;
+      color: var(--gray);
+      font-family: 'PT Mono', monospace;
+      font-size: 1.8rem;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.12s, opacity 0.12s;
+      line-height: 1;
+    }
+    .answer-btn:hover:not(:disabled) { background: #ede8de; }
+    .answer-btn:disabled { cursor: default; }
+    .answer-btn.correct {
+      background: var(--muted-green-bg);
+      border-color: var(--muted-green-border);
+    }
+    .answer-btn.wrong {
+      background: var(--muted-red-bg);
+      border-color: var(--muted-red-border);
+      text-decoration: line-through;
+      opacity: 0.5;
+    }
+    .answer-btn.locked { opacity: 0.3; }
+
+    /* ── Message ── */
+    #message {
+      margin-top: 12px;
+      font-size: 1.0rem;
+      font-weight: 600;
+      min-height: 26px;
+      text-align: center;
+      max-width: 512px;
+    }
+    #message.win  { color: var(--gray); }
+    #message.lose { color: var(--gray); }
+
+    /* ── Typewriter cursor ── */
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .type-cursor {
+      display: inline-block;
+      animation: blink 0.7s step-end infinite;
+      font-weight: 300;
+      margin-left: 1px;
+    }
+
+    /* ── Button pop-in ── */
+    @keyframes btn-pop {
+      from { transform: scale(0); }
+      to   { transform: scale(1); }
+    }
+
+    /* ── Share wrap ── */
+    #share-wrap {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+      width: 100%;
+      max-width: 512px;
+    }
+    #share-wrap.visible { display: flex; }
+    #share-wrap button {
+      flex: 1 1 120px;
+      padding: 10px 14px;
+      background: var(--bg);
+      border: 2px solid var(--gray);
+      border-radius: 8px;
+      color: var(--gray);
+      font-family: 'PT Mono', monospace;
+      font-size: 0.88rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.12s;
+    }
+    #share-wrap button:hover { background: #ede8de; }
+    #share-wrap #share-btn { background: var(--gray); color: var(--bg); }
+    #share-wrap #share-btn:hover { background: #333; }
+
+    #share-feedback {
+      font-size: 0.75rem;
+      opacity: 0.45;
+      min-height: 16px;
+      text-align: center;
+      margin-top: 4px;
+      width: 100%;
+      max-width: 512px;
+    }
+
+    /* ── Tutorial modal ── */
+    #tutorial-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    #tutorial-overlay.visible { display: flex; }
+    #tutorial-panel {
+      background: var(--bg);
+      border: 2px solid var(--gray);
+      border-radius: 16px;
+      padding: 36px 40px 28px;
+      text-align: center;
+      font-family: 'PT Mono', monospace;
+      color: var(--gray);
+      max-width: 320px;
+      line-height: 1.7;
+      font-size: 0.92rem;
+    }
+    #tutorial-panel p { margin-bottom: 24px; }
+    #tutorial-close {
+      padding: 10px 28px;
+      background: var(--gray);
+      border: 2px solid var(--gray);
+      border-radius: 8px;
+      color: var(--bg);
+      font-family: 'PT Mono', monospace;
+      font-size: 0.88rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: opacity 0.12s;
+    }
+    #tutorial-close:hover { opacity: 0.8; }
+
+    /* ── No puzzle ── */
+    #no-puzzle {
+      display: none;
+      margin-top: 60px;
+      text-align: center;
+      opacity: 0.5;
+      font-size: 0.95rem;
+      line-height: 1.8;
+    }
+
+    /* ── Hint line ── */
+    #hint {
+      font-size: 0.72rem;
+      opacity: 0.4;
+      letter-spacing: 0.5px;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="top-nav">
+    <a id="home-btn" href="/">← Dingle Games</a>
+    <button id="archive-top-btn">Archive</button>
+  </div>
+
+  <h1>Tiles</h1>
+  <p id="date-label"></p>
+  <button id="back-btn">← Today's Puzzle</button>
+
+  <div id="grid-wrap">
+    <div id="tile-grid"></div>
+  </div>
+
+  <div id="hint">click tiles to rotate</div>
+
+  <div id="attempts-dots">
+    <div class="dot" id="dot-0"></div>
+    <div class="dot" id="dot-1"></div>
+    <div class="dot" id="dot-2"></div>
+    <div class="dot" id="dot-3"></div>
+  </div>
+
+  <div id="answers"></div>
+  <div id="message"></div>
+
+  <div id="share-wrap">
+    <button id="share-btn">Share Result</button>
+    <button id="next-puzzle-btn">Next Tiles →</button>
+    <div id="share-feedback"></div>
+  </div>
+
+  <div id="no-puzzle">No puzzle today.<br>Check back tomorrow.</div>
+
+  <div id="tutorial-overlay">
+    <div id="tutorial-panel">
+      <p>Rotate the scrambled tiles to reveal a hidden emoji.<br><br>You have four tries to guess it. Wrong guesses snap more tiles into place.</p>
+      <button id="tutorial-close">Got it</button>
+    </div>
+  </div>
+
+  <script>
+    const TILE_SIZE   = 64;
+    const GRID        = 6;
+    const CANVAS_SIZE = TILE_SIZE * GRID; // 384
+    const MAX_WRONG   = 4;
+    // Fraction of still-wrong tiles to auto-snap after each wrong guess
+    const REVEAL_FRACS = [0.25, 0.5, 0.75, 1.0];
+
+    let puzzle       = null;
+    let rotations    = [];
+    let tiles        = [];
+    let attempt      = 0;
+    let gameOver     = false;
+    let todayKey     = '';
+    let currentDateKey = '';
+    let isArchive    = false;
+    let fullSchedule = {};
+    let archiveQueue = [];
+    let archiveQueueIndex = 0;
+    let dragSrcIdx   = null;
+    let touchState   = null;
+
+    const answersEl     = document.getElementById('answers');
+    const messageEl     = document.getElementById('message');
+    const shareWrap     = document.getElementById('share-wrap');
+    const shareFeedback = document.getElementById('share-feedback');
+    const titleEl       = document.querySelector('h1');
+    const backBtn       = document.getElementById('back-btn');
+
+    // ── Date ──────────────────────────────────────────────────────────────────
+    function getTodayKey() {
+      const d = new Date();
+      return [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, '0'),
+        String(d.getDate()).padStart(2, '0')
+      ].join('-');
+    }
+
+    function formatDate(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+        month: 'long', day: 'numeric', year: 'numeric'
+      });
+    }
+
+    // ── Render emoji to offscreen canvas ─────────────────────────────────────
+    function drawEmoji(emoji) {
+      return new Promise(resolve => {
+        const c = document.createElement('canvas');
+        c.width  = CANVAS_SIZE;
+        c.height = CANVAS_SIZE;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+        const fontSize = Math.floor(CANVAS_SIZE * 0.76);
+        ctx.font = `${fontSize}px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',serif`;
+        ctx.textAlign    = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.filter = 'grayscale(1)';
+        ctx.fillText(emoji, CANVAS_SIZE / 2, CANVAS_SIZE / 2);
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(c)));
+      });
+    }
+
+    // ── Build tile grid ───────────────────────────────────────────────────────
+    function buildGrid(offscreen) {
+      const grid = document.getElementById('tile-grid');
+      grid.innerHTML = '';
+      rotations = [];
+      tiles     = [];
+
+      for (let row = 0; row < GRID; row++) {
+        for (let col = 0; col < GRID; col++) {
+          const idx = row * GRID + col;
+
+          const canvas = document.createElement('canvas');
+          canvas.width  = TILE_SIZE;
+          canvas.height = TILE_SIZE;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(offscreen, -col * TILE_SIZE, -row * TILE_SIZE);
+
+          const rot = [0, 90, 180, 270][Math.floor(Math.random() * 4)];
+          rotations.push(rot);
+          canvas.style.transform = `rotate(${rot}deg)`;
+
+          const wrap = document.createElement('div');
+          wrap.className = 'tile-wrapper';
+          wrap.dataset.idx = idx;
+          wrap.draggable = true;
+          wrap.appendChild(canvas);
+
+          // ── Click (mouse only — touch is handled via touchend) ──
+          wrap.addEventListener('click', () => clickTile(idx));
+
+          // ── Mouse drag ──
+          wrap.addEventListener('dragstart', e => {
+            if (gameOver) { e.preventDefault(); return; }
+            dragSrcIdx = idx;
+            e.dataTransfer.effectAllowed = 'move';
+            setTimeout(() => wrap.classList.add('dragging'), 0);
+          });
+          wrap.addEventListener('dragend', () => {
+            wrap.classList.remove('dragging');
+            clearDragOver();
+            dragSrcIdx = null;
+          });
+          wrap.addEventListener('dragover', e => {
+            if (dragSrcIdx === null || dragSrcIdx === idx) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            clearDragOver();
+            wrap.classList.add('drag-over');
+          });
+          wrap.addEventListener('dragleave', e => {
+            if (!wrap.contains(e.relatedTarget)) wrap.classList.remove('drag-over');
+          });
+          wrap.addEventListener('drop', e => {
+            e.preventDefault();
+            if (dragSrcIdx !== null && dragSrcIdx !== idx) swapTiles(dragSrcIdx, idx);
+            wrap.classList.remove('drag-over');
+          });
+
+          // ── Touch drag (tap = rotate, drag = swap) ──
+          wrap.addEventListener('touchstart', e => {
+            touchState = {
+              srcIdx: idx,
+              startX: e.touches[0].clientX,
+              startY: e.touches[0].clientY,
+              dragging: false
+            };
+          }, { passive: true });
+
+          wrap.addEventListener('touchmove', e => {
+            if (!touchState) return;
+            const dx = e.touches[0].clientX - touchState.startX;
+            const dy = e.touches[0].clientY - touchState.startY;
+            if (!touchState.dragging && Math.sqrt(dx * dx + dy * dy) > 8) {
+              touchState.dragging = true;
+            }
+            if (touchState.dragging) {
+              e.preventDefault();
+              const el = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+              const target = el?.closest('.tile-wrapper');
+              clearDragOver();
+              if (target && target.dataset.idx !== String(touchState.srcIdx)) {
+                target.classList.add('drag-over');
+              }
+            }
+          }, { passive: false });
+
+          wrap.addEventListener('touchend', e => {
+            if (!touchState) return;
+            clearDragOver();
+            if (touchState.dragging) {
+              const el = document.elementFromPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+              const target = el?.closest('.tile-wrapper');
+              if (target) {
+                const destIdx = Number(target.dataset.idx);
+                if (!isNaN(destIdx) && destIdx !== touchState.srcIdx) {
+                  swapTiles(touchState.srcIdx, destIdx);
+                }
+              }
+            } else {
+              clickTile(touchState.srcIdx);
+            }
+            e.preventDefault(); // prevent synthetic click from also firing
+            touchState = null;
+          }, { passive: false });
+
+          grid.appendChild(wrap);
+          tiles.push(canvas);
+        }
+      }
+    }
+
+    function clickTile(idx) {
+      if (gameOver) return;
+      rotations[idx] += 90; // accumulate — never reset, so CSS always animates forward
+      tiles[idx].style.transform = `rotate(${rotations[idx]}deg)`;
+    }
+
+    function swapTiles(idxA, idxB) {
+      if (gameOver) return;
+      const ctxA = tiles[idxA].getContext('2d');
+      const ctxB = tiles[idxB].getContext('2d');
+      // Swap pixel data (CSS transform doesn't affect getImageData)
+      const dataA = ctxA.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
+      const dataB = ctxB.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
+      ctxA.putImageData(dataB, 0, 0);
+      ctxB.putImageData(dataA, 0, 0);
+      // Swap rotations
+      [rotations[idxA], rotations[idxB]] = [rotations[idxB], rotations[idxA]];
+      tiles[idxA].style.transform = `rotate(${rotations[idxA]}deg)`;
+      tiles[idxB].style.transform = `rotate(${rotations[idxB]}deg)`;
+    }
+
+    function clearDragOver() {
+      document.querySelectorAll('.tile-wrapper.drag-over').forEach(w => w.classList.remove('drag-over'));
+    }
+
+    // ── Progressive reveal on wrong guess ─────────────────────────────────────
+    function revealTiles(fraction) {
+      // Collect indices of tiles still not aligned to a multiple of 360°
+      const wrong = [];
+      for (let i = 0; i < rotations.length; i++) {
+        if (rotations[i] % 360 !== 0) wrong.push(i);
+      }
+      shuffleArr(wrong);
+      const count = fraction === 1.0 ? wrong.length : Math.ceil(wrong.length * fraction);
+      wrong.slice(0, count).forEach(i => {
+        // Snap forward to the next multiple of 360° so the animation goes clockwise
+        const remainder = rotations[i] % 360;
+        rotations[i] += (360 - remainder);
+        tiles[i].style.transition = 'transform 0.4s ease';
+        tiles[i].style.transform  = `rotate(${rotations[i]}deg)`;
+      });
+    }
+
+    // ── Answer buttons ────────────────────────────────────────────────────────
+    function buildAnswers() {
+      answersEl.innerHTML = '';
+      const opts = shuffleArr([puzzle.emoji, ...puzzle.decoys.slice(0, 5)]);
+      opts.forEach(emoji => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.textContent = emoji;
+        btn.addEventListener('click', () => handleAnswer(emoji, btn));
+        answersEl.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(emoji, btn) {
+      if (gameOver) return;
+
+      if (emoji === puzzle.emoji) {
+        btn.classList.add('correct');
+        btn.disabled = true;
+        gameOver = true;
+        lockAllExcept(btn);
+        const msg = winMessage(puzzle.emoji, attempt);
+        revealTiles(1.0);
+        onGameOver(msg, 'win');
+      } else {
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        attempt++;
+        updateDots(attempt);
+        revealTiles(REVEAL_FRACS[attempt - 1]);
+
+        if (attempt >= MAX_WRONG) {
+          gameOver = true;
+          lockAllExcept(null);
+          const msg = `<span style="color:var(--muted-red-border)">${puzzle.emoji} was the answer.</span><br>Better luck next time!`;
+          // Highlight correct answer
+          Array.from(answersEl.children).forEach(b => {
+            if (b.textContent === puzzle.emoji) b.classList.add('correct');
+          });
+          onGameOver(msg, 'lose');
+        }
+      }
+    }
+
+    function lockAllExcept(keepBtn) {
+      Array.from(answersEl.children).forEach(btn => {
+        if (btn !== keepBtn && !btn.classList.contains('wrong')) {
+          btn.disabled = true;
+          btn.classList.add('locked');
+        }
+      });
+    }
+
+    function winMessage(emoji, att) {
+      const top = `<span style="color:var(--muted-green-border)">${emoji} is correct!</span><br>`;
+      if (att === 0) return `${top}First try! Ok, smarty pants.`;
+      if (att === 1) return `${top}Two tries ain't too shabby!`;
+      if (att === 2) return `${top}Third guess with room to spare!`;
+      return `${top}Fourth attempt, just made it!`;
+    }
+
+    function onGameOver(html, cls) {
+      answersEl.style.display = 'none';
+      shareWrap.classList.add('visible');
+      if (isArchive) {
+        document.getElementById('next-puzzle-btn').classList.add('visible');
+      }
+      typewriterHTML(messageEl, html, cls, 900);
+    }
+
+    // ── Dots ──────────────────────────────────────────────────────────────────
+    function updateDots(count) {
+      for (let i = 0; i < MAX_WRONG; i++) {
+        document.getElementById(`dot-${i}`).className = 'dot' + (i < count ? ' used' : '');
+      }
+    }
+
+    // ── Typewriter ────────────────────────────────────────────────────────────
+    function typewriterHTML(el, html, cls, duration) {
+      el.className = cls;
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(`<div>${html}</div>`, 'text/html');
+      const root = doc.body.firstChild;
+      const segs = [];
+      root.childNodes.forEach(node => {
+        if (node.nodeType === 3) {
+          for (const c of node.textContent) segs.push({ t: 'c', v: c });
+        } else if (node.nodeName === 'SPAN') {
+          const s = node.getAttribute('style');
+          for (const c of node.textContent) segs.push({ t: 'c', v: c, s });
+        } else if (node.nodeName === 'BR') {
+          segs.push({ t: 'br' });
+        }
+      });
+      const charCount = segs.filter(s => s.t === 'c').length;
+      const delay = duration / charCount;
+      function build(n) {
+        let out = '', spanOpen = false, spanStyle = null;
+        for (let i = 0; i < n; i++) {
+          const seg = segs[i];
+          if (seg.t === 'br') {
+            if (spanOpen) { out += '</span>'; spanOpen = false; }
+            out += '<br>';
+          } else if (seg.s) {
+            if (!spanOpen || spanStyle !== seg.s) {
+              if (spanOpen) out += '</span>';
+              out += `<span style="${seg.s}">`;
+              spanOpen = true; spanStyle = seg.s;
+            }
+            out += seg.v;
+          } else {
+            if (spanOpen) { out += '</span>'; spanOpen = false; }
+            out += seg.v;
+          }
+        }
+        if (spanOpen) out += '</span>';
+        return out;
+      }
+      let i = 0;
+      function tick() {
+        const content = build(++i);
+        if (i < segs.length) {
+          el.innerHTML = content + '<span class="type-cursor">|</span>';
+          setTimeout(tick, delay);
+        } else {
+          el.innerHTML = content;
+          // Pop in share buttons
+          const shareBtn = document.getElementById('share-btn');
+          shareBtn.style.transform = 'scale(0)';
+          shareBtn.style.animation = 'btn-pop 1s cubic-bezier(0.22, 1, 0.36, 1) 0s both';
+        }
+      }
+      el.innerHTML = '<span class="type-cursor">|</span>';
+      setTimeout(tick, delay);
+    }
+
+    // ── Share ─────────────────────────────────────────────────────────────────
+    document.getElementById('share-btn').addEventListener('click', () => {
+      const won = messageEl.classList.contains('win');
+      const score = won ? `${attempt + 1}/4` : 'X/4';
+      let emojis = '';
+      for (let i = 0; i < MAX_WRONG; i++) {
+        if (i < attempt)               emojis += '🟥';
+        else if (i === attempt && won) emojis += '🟩';
+        else                           emojis += '⬜';
+      }
+      const label = isArchive ? `Tiles Archive — ${formatDate(currentDateKey)}` : `Tiles — ${formatDate(currentDateKey)}`;
+      const text = `${label}\n${score} ${emojis}\ndinglegames.netlify.app/tiles`;
+      navigator.clipboard.writeText(text).then(() => {
+        shareFeedback.textContent = 'Copied to clipboard!';
+        setTimeout(() => { shareFeedback.textContent = ''; }, 2500);
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        shareFeedback.textContent = 'Copied!';
+        setTimeout(() => { shareFeedback.textContent = ''; }, 2500);
+      });
+    });
+
+    // ── Archive ───────────────────────────────────────────────────────────────
+
+    function getPastKeys() {
+      return Object.keys(fullSchedule).filter(k => k < todayKey);
+    }
+
+    async function loadArchivePuzzle(key) {
+      const entry = fullSchedule[key];
+      if (!entry) return;
+
+      isArchive = true;
+      currentDateKey = key;
+
+      titleEl.innerHTML = 'Tiles<br><span class="archive-tag">Archive</span>';
+      titleEl.style.marginBottom = '7px';
+      document.getElementById('date-label').textContent = formatDate(key);
+      backBtn.classList.add('visible');
+      shareWrap.classList.remove('visible');
+      document.getElementById('next-puzzle-btn').classList.remove('visible');
+
+      attempt = 0;
+      gameOver = false;
+      puzzle = entry;
+      updateDots(0);
+      messageEl.className = '';
+      messageEl.innerHTML = '';
+      answersEl.style.display = '';
+      document.getElementById('grid-wrap').style.display = '';
+      document.getElementById('hint').style.display = '';
+      document.getElementById('attempts-dots').style.display = '';
+      document.getElementById('no-puzzle').style.display = 'none';
+
+      const offscreen = await drawEmoji(entry.emoji);
+      buildGrid(offscreen);
+      buildAnswers();
+    }
+
+    document.getElementById('archive-top-btn').addEventListener('click', () => {
+      const past = getPastKeys();
+      if (past.length === 0) return;
+      archiveQueue = past;
+      shuffleArr(archiveQueue);
+      archiveQueueIndex = 0;
+      loadArchivePuzzle(archiveQueue[archiveQueueIndex]);
+    });
+
+    document.getElementById('next-puzzle-btn').addEventListener('click', () => {
+      archiveQueueIndex++;
+      document.getElementById('next-puzzle-btn').classList.remove('visible');
+      shareWrap.classList.remove('visible');
+      if (archiveQueueIndex < archiveQueue.length) {
+        loadArchivePuzzle(archiveQueue[archiveQueueIndex]);
+      } else {
+        shuffleArr(archiveQueue);
+        archiveQueueIndex = 0;
+        loadArchivePuzzle(archiveQueue[archiveQueueIndex]);
+      }
+    });
+
+    backBtn.addEventListener('click', async () => {
+      isArchive = false;
+      currentDateKey = todayKey;
+      titleEl.textContent = 'Tiles';
+      titleEl.style.marginBottom = '';
+      backBtn.classList.remove('visible');
+      document.getElementById('next-puzzle-btn').classList.remove('visible');
+      document.getElementById('date-label').textContent = formatDate(todayKey);
+      shareWrap.classList.remove('visible');
+
+      attempt = 0;
+      gameOver = false;
+      updateDots(0);
+      messageEl.className = '';
+      messageEl.innerHTML = '';
+
+      puzzle = fullSchedule[todayKey];
+      if (!puzzle) {
+        const _sk = Object.keys(fullSchedule).sort();
+        const _fk = _sk.filter(k => k <= todayKey).pop() || _sk[_sk.length - 1];
+        puzzle = fullSchedule[_fk];
+        currentDateKey = _fk;
+        document.getElementById('date-label').textContent = formatDate(_fk);
+      }
+
+      document.getElementById('no-puzzle').style.display = 'none';
+      document.getElementById('grid-wrap').style.display = '';
+      document.getElementById('hint').style.display = '';
+      document.getElementById('attempts-dots').style.display = '';
+      answersEl.style.display = '';
+
+      const offscreen = await drawEmoji(puzzle.emoji);
+      buildGrid(offscreen);
+      buildAnswers();
+    });
+
+    // ── Tutorial ──────────────────────────────────────────────────────────────
+    (function () {
+      if (!localStorage.getItem('tiles-tutorial-seen')) {
+        document.getElementById('tutorial-overlay').classList.add('visible');
+      }
+      document.getElementById('tutorial-close').addEventListener('click', () => {
+        document.getElementById('tutorial-overlay').classList.remove('visible');
+        localStorage.setItem('tiles-tutorial-seen', '1');
+      });
+      document.getElementById('tutorial-overlay').addEventListener('click', e => {
+        if (e.target === e.currentTarget) {
+          document.getElementById('tutorial-overlay').classList.remove('visible');
+          localStorage.setItem('tiles-tutorial-seen', '1');
+        }
+      });
+    })();
+
+    // ── Util ─────────────────────────────────────────────────────────────────
+    function shuffleArr(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // ── Boot ──────────────────────────────────────────────────────────────────
+    async function init() {
+      todayKey = getTodayKey();
+      currentDateKey = todayKey;
+      document.getElementById('date-label').textContent = formatDate(todayKey);
+
+      let schedule;
+      try {
+        let res = await fetch('./schedule.json');
+        if (!res.ok) res = await fetch('https://raw.githubusercontent.com/joecaplan/Dingle-Games/master/tiles/schedule.json');
+        if (!res.ok) throw new Error(res.status);
+        schedule = await res.json();
+      } catch {
+        messageEl.textContent = 'Could not load schedule.';
+        return;
+      }
+
+      fullSchedule = schedule;
+      puzzle = schedule[todayKey];
+
+      if (!puzzle) {
+        const _sk = Object.keys(schedule).sort();
+        const _fk = _sk.filter(k => k <= todayKey).pop() || _sk[_sk.length - 1];
+        puzzle = schedule[_fk];
+        currentDateKey = _fk;
+        document.getElementById('date-label').textContent = formatDate(_fk);
+      }
+
+      const offscreen = await drawEmoji(puzzle.emoji);
+      buildGrid(offscreen);
+      buildAnswers();
+    }
+
+    init();
+  </script>
+
+</body>
+</html>

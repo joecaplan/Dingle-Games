@@ -426,10 +426,16 @@
     }
     #tutorial-close:hover { opacity: 0.8; }
 
-    /* ── Home link ── */
-    #home-btn {
-      display: block;
+    /* ── Home link + top nav ── */
+    #top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 512px;
       margin-bottom: 16px;
+    }
+    #home-btn {
       padding: 6px 14px;
       background: var(--bg);
       border: 2px solid var(--gray);
@@ -443,6 +449,19 @@
       transition: background 0.12s;
     }
     #home-btn:hover { background: #2a2826; }
+    #archive-top-btn {
+      padding: 6px 14px;
+      background: var(--bg);
+      border: 2px solid var(--gray);
+      border-radius: 7px;
+      color: var(--gray);
+      font-family: 'PT Mono', monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: background 0.12s;
+    }
+    #archive-top-btn:hover { background: #2a2826; }
 
     /* ── Dev reset ── */
     #dev-reset-btn {
@@ -484,7 +503,10 @@
 </head>
 <body>
 
-  <a id="home-btn" href="/">← Dingle Games</a>
+  <div id="top-nav">
+    <a id="home-btn" href="/">← Dingle Games</a>
+    <button id="archive-top-btn">Archive</button>
+  </div>
 
   <h1>Mosaics</h1>
   <p id="date-label"></p>
@@ -876,6 +898,10 @@
       archiveQueueIndex = 0;
       openArchiveBtn.classList.remove('visible');
       loadArchivePuzzle(archiveQueue[archiveQueueIndex]);
+    });
+
+    document.getElementById('archive-top-btn').addEventListener('click', () => {
+      openArchiveBtn.click();
     });
 
     nextPuzzleBtn.addEventListener('click', () => {

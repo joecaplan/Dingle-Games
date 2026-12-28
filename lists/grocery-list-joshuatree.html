@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Joshua Tree Provisions</title>
+<meta name="claude:search" content="A shared, live grocery and packing list themed on Joshua Tree desert at golden hour. Add your own categories and items, set a quantity on each item, and check things off together in real time. Also known as a shopping list, desert road trip checklist or camping provisions list.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>(function(){var t=null;try{t=localStorage.getItem('jt-theme')}catch(e){}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Karla:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+  --bg:#f6e8d2;--bg2:#efd5b0;--card:#fcf4e4;--ink:#3b2a20;--muted:#80695a;--sage:#667b45;--terra:#b94f28;--line:#e0cba6;--onaccent:#fff;
+  --sky1:#f8dcb4;--sky2:#f3ae7e;--sky3:#e98a68;--sun:#fff2c4;--r1:#cf9272;--r2:#a65f42;--tree:#3b3226;--stars:0;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#17132a;--bg2:#241a3a;--card:#241d3a;--ink:#f0e6d6;--muted:#b3a5c2;--sage:#9bb27a;--terra:#ee9166;--line:#3d3358;--onaccent:#17132a;
+  --sky1:#1b1a3a;--sky2:#3b2a5c;--sky3:#8a4562;--sun:#f1ead2;--r1:#3a2a4a;--r2:#261b35;--tree:#0e0a17;--stars:1;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#17132a;--bg2:#241a3a;--card:#241d3a;--ink:#f0e6d6;--muted:#b3a5c2;--sage:#9bb27a;--terra:#ee9166;--line:#3d3358;--onaccent:#17132a;
+  --sky1:#1b1a3a;--sky2:#3b2a5c;--sky3:#8a4562;--sun:#f1ead2;--r1:#3a2a4a;--r2:#261b35;--tree:#0e0a17;--stars:1;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Karla,system-ui,sans-serif;font-size:1.05rem;line-height:1.35}
+.hero{display:block;width:100%;height:auto;aspect-ratio:400/190}
+.stars{opacity:var(--stars)}
+main{max-width:580px;margin:0 auto;padding:6px 16px 48px}
+header{text-align:center;margin:10px 0 18px}
+h1{font-family:Rye,Georgia,serif;font-weight:400;font-size:2rem;line-height:1.1;margin:0 0 6px;color:var(--terra)}
+.tag{margin:0 auto 12px;color:var(--muted);font-style:italic;max-width:34ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{font-size:.82rem;font-weight:600;letter-spacing:.03em;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;color:var(--muted)}
+.chip.on{color:var(--sage);border-color:var(--sage)}
+section,.empty{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:16px;overflow:hidden;box-shadow:0 2px 0 var(--line)}
+.empty{padding:20px 18px;text-align:center;color:var(--muted)}
+.empty svg{width:64px;height:91px;color:var(--sage);display:block;margin:0 auto 8px;overflow:visible}
+.ch{display:flex;align-items:center;gap:10px;padding:14px 12px 6px 16px}
+.ch svg{width:24px;height:34px;flex:none;color:var(--sage)}
+h2{flex:1;margin:0;font-size:1.1rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--terra);overflow-wrap:anywhere;cursor:pointer}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 16px;border-top:1px solid var(--line)}
+li:first-child{border-top:1px solid var(--line)}
+li label{flex:1;display:flex;align-items:center;gap:12px;cursor:pointer;min-width:0}
+li span.n{overflow-wrap:anywhere}
+li.done span.n{color:var(--muted);text-decoration:line-through}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid var(--sage);border-radius:8px;display:grid;place-content:center;background:transparent}
+input[type=checkbox]::after{content:"✓";color:var(--onaccent);font-weight:700;font-size:16px;line-height:1;transform:scale(0);transition:transform .12s}
+input[type=checkbox]:checked{background:var(--sage)}
+input[type=checkbox]:checked::after{transform:scale(1)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.step{display:flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.step button{background:none;border:none;width:30px;height:32px;font-size:1.2rem;line-height:1;color:var(--terra)}
+.step output{min-width:24px;text-align:center;font-weight:700;font-size:.95rem}
+.x{background:none;border:none;color:var(--muted);font-size:1.4rem;line-height:1;padding:6px 8px}
+.add{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px 14px;border-top:1px solid var(--line)}
+.txt{flex:1 1 0;min-width:0;font:inherit;font-size:1.05rem;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.txt::placeholder{color:var(--muted);font-style:italic}
+.add .sp{flex:1}
+.go{background:var(--terra);color:var(--onaccent);border:none;border-radius:10px;padding:10px 20px;font-weight:700}
+.newcat{border-color:var(--sage)}
+.newcat h3{margin:0;padding:14px 16px 0;font-family:Rye,Georgia,serif;font-weight:400;font-size:1.15rem;color:var(--sage)}
+.newcat .add{border-top:none}
+.newcat .go{background:var(--sage)}
+footer{text-align:center;color:var(--muted);font-size:.9rem;font-style:italic}
+footer button{display:block;margin:0 auto 12px;font-style:normal;font-size:.85rem;font-weight:600;background:none;border:1px solid var(--line);border-radius:999px;padding:8px 18px;color:var(--muted)}
+body{transition:background-color .8s,color .8s}
+section,.empty,.chip{transition:background-color .8s,border-color .8s,color .8s}
+.stars{transition:opacity 1.2s}
+.hero stop{transition:stop-color 1.2s}
+.hero path{transition:fill 1.2s}
+.trees{transition:color 1.2s}
+.herowrap{position:relative;max-width:640px;margin:0 auto;border-radius:0 0 22px 22px;overflow:hidden}
+.sx,.sy,.mx,.my{animation-duration:1.8s;animation-fill-mode:both}
+.sx,.mx{animation-timing-function:cubic-bezier(.45,0,.55,1)}
+:root[data-theme="dark"] .sx{transform:translateX(150px)}
+:root[data-theme="dark"] .sy{transform:translateY(170px)}
+:root[data-theme="light"] .mx{transform:translateX(150px)}
+:root[data-theme="light"] .my{transform:translateY(170px)}
+:root[data-anim][data-theme="dark"] .sx{animation-name:xout}
+:root[data-anim][data-theme="dark"] .sy{animation-name:yout;animation-timing-function:cubic-bezier(.5,0,1,.5)}
+:root[data-anim][data-theme="dark"] .mx{animation-name:xin;animation-delay:.35s}
+:root[data-anim][data-theme="dark"] .my{animation-name:yin;animation-timing-function:cubic-bezier(0,.5,.4,1);animation-delay:.35s}
+:root[data-anim][data-theme="light"] .sx{animation-name:xin;animation-delay:.35s}
+:root[data-anim][data-theme="light"] .sy{animation-name:yin;animation-timing-function:cubic-bezier(0,.5,.4,1);animation-delay:.35s}
+:root[data-anim][data-theme="light"] .mx{animation-name:xout}
+:root[data-anim][data-theme="light"] .my{animation-name:yout;animation-timing-function:cubic-bezier(.5,0,1,.5)}
+@keyframes xin{from{transform:translateX(-330px)}to{transform:none}}
+@keyframes yin{from{transform:translateY(170px)}to{transform:none}}
+@keyframes xout{from{transform:none}to{transform:translateX(150px)}}
+@keyframes yout{from{transform:none}to{transform:translateY(170px)}}
+.mode{position:absolute;top:12px;right:12px;width:64px;height:34px;border-radius:999px;border:1px solid rgba(255,255,255,.6);background:rgba(25,18,45,.3);padding:3px;display:block}
+.knob{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff6d8;color:#b8651b;transition:transform .6s,background-color .6s,color .6s}
+.knob svg{width:16px;height:16px;grid-area:1/1;transition:opacity .5s}
+.knob .mo{opacity:0}
+:root[data-theme="dark"] .knob{transform:translateX(30px);background:#e8e2cd;color:#3a2f5a}
+:root[data-theme="dark"] .knob .su{opacity:0}
+:root[data-theme="dark"] .knob .mo{opacity:1}
+@media (prefers-reduced-motion:reduce){.sx,.sy,.mx,.my{animation-duration:.01s;animation-delay:0s!important}.knob{transition-duration:.01s}input[type=checkbox]::after{transition:none}}
+.trees{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+#boogie{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;color:#fff;text-align:center;
+  background:linear-gradient(135deg,#ff4fa3,#ffb02e,#35e0c2,#7b5cff,#ff4fa3);background-size:400% 400%;animation:disco 4s linear infinite}
+#boogie[hidden]{display:none}
+#dancer{width:min(86vw,58vh);height:auto;overflow:visible;color:#1f3d2b;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18))}
+.bt{font-family:Rye,Georgia,serif;font-size:clamp(1.7rem,7.5vw,3.2rem);line-height:1.1;margin:10px 16px 0;text-shadow:3px 3px 0 rgba(0,0,0,.25);animation:pop .484s ease-in-out infinite}
+.bh{font-family:Karla,system-ui,sans-serif;margin:8px 0 0;opacity:.95;font-weight:600;letter-spacing:.04em}
+.note{position:absolute;bottom:-12%;font-size:2.4rem;opacity:.85;animation:floatup 4.5s linear infinite;text-shadow:2px 2px 0 rgba(0,0,0,.2)}
+.hop{animation:hop .484s ease-in-out infinite;transform-origin:50px 140px}
+.sway{animation:sway .968s ease-in-out infinite;transform-origin:50px 140px}
+.arm.l{transform-origin:50px 96px;animation:wave .968s ease-in-out infinite}
+.arm.r{transform-origin:50px 92px;animation:wave .968s ease-in-out infinite reverse}
+.tf{transform-box:fill-box;transform-origin:center;animation:spin 1.4s linear infinite}
+.tf.b{animation-direction:reverse}
+.shadow{transform-box:fill-box;transform-origin:center;animation:shad .484s ease-in-out infinite}
+@keyframes disco{from{background-position:0% 50%}to{background-position:100% 50%}}
+@keyframes sway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes hop{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-7px) scaleY(1.04)}}
+@keyframes wave{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shad{0%,100%{transform:scaleX(1);opacity:.3}50%{transform:scaleX(.8);opacity:.18}}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes floatup{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(-120vh) rotate(18deg)}}
+@media (prefers-reduced-motion:reduce){#boogie,#boogie *{animation-duration:3s!important}}
+/* ---- Second Breakfast overlay ---- */
+#second-breakfast{position:fixed;inset:0;z-index:1100;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;color:#fff;text-align:center;background:linear-gradient(160deg,#2d4a1e,#4a6b2a,#1a2e10);background-size:200% 200%;animation:hobbitbg 6s ease-in-out infinite}
+#second-breakfast[hidden]{display:none}
+@keyframes hobbitbg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+#sb-tree{width:min(70vw,44vh);height:auto;overflow:visible;color:#2a4a18;filter:drop-shadow(0 8px 0 rgba(0,0,0,.3))}
+.sb-title{font-family:Rye,Georgia,serif;font-size:clamp(1.5rem,6.5vw,2.8rem);line-height:1.15;margin:14px 16px 6px;text-shadow:3px 3px 0 rgba(0,0,0,.3)}
+.sb-sub{font-family:Karla,system-ui,sans-serif;margin:0 0 0;opacity:.9;font-weight:600;letter-spacing:.04em;font-size:1rem}
+.sb-hint{margin-top:18px;font-size:.82rem;opacity:.6;letter-spacing:.05em}
+.sb-leaf{animation:floatup 5s linear infinite;position:absolute;font-size:1.8rem;opacity:.75;text-shadow:1px 1px 0 rgba(0,0,0,.2)}
+@keyframes sb-puff{from{transform:translateY(0);opacity:.55}to{transform:translateY(-14px);opacity:0}}
+.sb-puff{animation:sb-puff 2.5s ease-out infinite;stroke:rgba(255,255,255,.45);stroke-width:1.3;stroke-linecap:round;fill:none}
+/* ---- User setup modal ---- */
+#user-setup{position:fixed;inset:0;z-index:600;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
+#user-setup[hidden]{display:none}
+#user-panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px 28px 28px;max-width:300px;width:100%;text-align:center;box-shadow:0 4px 0 var(--line)}
+#user-panel .up-h{font-family:Rye,Georgia,serif;font-weight:400;font-size:1.5rem;color:var(--terra);margin:0 0 8px}
+#user-panel .up-p{color:var(--muted);font-size:.87rem;margin:0 0 18px;line-height:1.5;display:block}
+#user-name-input{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+#user-name-input::placeholder{color:var(--muted);font-style:italic}
+.color-swatches{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.color-swatch{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:border-color .15s,transform .15s;padding:0}
+.color-swatch.selected{border-color:var(--ink);transform:scale(1.2)}
+#user-save-btn{background:var(--terra);color:var(--onaccent);border:none;border-radius:10px;padding:11px 28px;font:inherit;font-size:1rem;font-weight:700;cursor:pointer;transition:opacity .12s}
+#user-save-btn:hover{opacity:.85}
+/* ---- Adder badge ---- */
+span.adder{font-size:.72rem;font-weight:700;letter-spacing:.04em;margin-left:6px;flex-shrink:0;white-space:nowrap}
+li.done span.adder{opacity:.45}
+/* ---- Editable category name ---- */
+input.cat-name-edit{font:inherit;font-size:1.1rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--terra);background:transparent;border:none;border-bottom:2px solid var(--terra);outline:none;flex:1;min-width:0;padding:2px 0}
+/* ---- Trail party ---- */
+#trail-party{text-align:center;padding:4px 16px 20px}
+.trail-label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+#trail-party-names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.trail-chip{font-size:.82rem;font-weight:700;letter-spacing:.02em;border:1.5px solid;border-radius:999px;padding:5px 12px;background:var(--card)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="tuft" viewBox="-14 -14 28 28" overflow="visible"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line y2="-13"/><line y2="-13" transform="rotate(30)"/><line y2="-13" transform="rotate(60)"/><line y2="-13" transform="rotate(90)"/><line y2="-13" transform="rotate(120)"/><line y2="-13" transform="rotate(150)"/><line y2="-13" transform="rotate(180)"/><line y2="-13" transform="rotate(210)"/><line y2="-13" transform="rotate(240)"/><line y2="-13" transform="rotate(270)"/><line y2="-13" transform="rotate(300)"/><line y2="-13" transform="rotate(330)"/></g></symbol>
+<symbol id="jtree" viewBox="0 0 100 142" overflow="visible"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M50 140V92" stroke-width="8"/><path d="M50 96Q42 84 30 70" stroke-width="5"/><path d="M50 92Q58 80 70 62" stroke-width="5"/><path d="M50 92Q52 70 50 46" stroke-width="5"/><path d="M30 72Q22 62 15 55" stroke-width="3.5"/><path d="M70 62Q78 54 85 45" stroke-width="3.5"/></g>
+<use href="#tuft" x="13" y="51" width="30" height="30"/><use href="#tuft" x="57" y="43" width="30" height="30"/><use href="#tuft" x="33" y="23" width="34" height="34"/><use href="#tuft" x="3" y="41" width="24" height="24"/><use href="#tuft" x="74" y="30" width="24" height="24"/></symbol>
+</defs></svg>
+<div class="herowrap"><button class="mode" id="mode" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><span class="knob"><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g></svg><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></span></button>
+<svg class="hero" viewBox="0 0 400 190" role="img" aria-label="Joshua trees against a desert sunset">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset=".55" style="stop-color:var(--sky2)"/><stop offset="1" style="stop-color:var(--sky3)"/></linearGradient></defs>
+<rect width="400" height="190" fill="url(#sky)"/>
+<g class="stars" fill="#fff"><circle cx="30" cy="22" r="1.4"/><circle cx="80" cy="48" r="1"/><circle cx="130" cy="16" r="1.5"/><circle cx="175" cy="40" r="1"/><circle cx="220" cy="20" r="1.3"/><circle cx="260" cy="52" r="1"/><circle cx="350" cy="30" r="1.4"/><circle cx="380" cy="60" r="1"/><circle cx="55" cy="75" r="1"/><circle cx="310" cy="14" r="1"/><circle cx="200" cy="66" r="1"/></g>
+<g class="mx"><g class="my"><circle cx="300" cy="62" r="28" fill="#f1ead2" opacity=".14"/><circle cx="300" cy="62" r="17" fill="#f1ead2"/><circle cx="294" cy="57" r="3.2" fill="#d6cdb0"/><circle cx="307" cy="67" r="2.4" fill="#d6cdb0"/><circle cx="302" cy="53" r="1.6" fill="#d6cdb0"/></g></g>
+<g class="sx"><g class="sy"><circle cx="300" cy="92" r="38" fill="#fff2c4" opacity=".3"/><circle cx="300" cy="92" r="24" fill="#fff2c4"/></g></g>
+<path d="M0 140Q50 118 92 134T172 126L222 112L262 130T342 118T400 132V190H0Z" style="fill:var(--r1)"/>
+<path d="M0 172V158Q60 148 130 158T262 156T400 154V190H0Z" style="fill:var(--r2)"/>
+<g class="trees" style="color:var(--tree)" role="button" tabindex="0" aria-label="Joshua trees. Tap for a surprise"><rect x="26" y="76" width="64" height="91" fill="transparent"/><rect x="325" y="88" width="54" height="77" fill="transparent"/><rect x="150" y="124" width="30" height="43" fill="transparent"/><rect x="232" y="134" width="22" height="31" fill="transparent"/><use href="#jtree" x="26" y="76" width="64" height="91"/><use href="#jtree" x="325" y="88" width="54" height="77"/><use href="#jtree" x="150" y="124" width="30" height="43"/><use href="#jtree" x="232" y="134" width="22" height="31"/></g>
+</svg></div>
+<main>
+<header>
+<h1>Joshua Tree Provisions</h1>
+<p class="tag">Stock the caravan before the long, golden road out to the high desert.</p>
+<div class="chips"><span class="chip" id="sync">Connecting…</span><span class="chip" id="count">0 of 0 packed</span></div>
+</header>
+<div class="empty" id="empty"><svg viewBox="0 0 100 142" width="64" height="91" aria-hidden="true"><use href="#jtree" x="0" y="0" width="100" height="142"/></svg>The desert’s wide open. Plant your first category below: Camp Kitchen, Spiky Snacks, Sunrise Coffee…</div>
+<div id="cats"></div>
+<section class="newcat"><h3>Plant a new category</h3><div class="add"><input class="txt" id="newcat" type="text" maxlength="60" placeholder="Camp Kitchen, Spiky Snacks…" autocomplete="off" enterkeyhint="done"><button class="go" id="plant" type="button">Plant it</button></div></section>
+<div id="trail-party" hidden><p class="trail-label">On the trail</p><div id="trail-party-names"></div></div>
+<footer><button id="update-profile-btn" type="button">Update your trail name</button><button id="reset" type="button">Unpack everything</button>Stay hydrated, wanderer. The desert doesn’t refill itself.</footer>
+</main>
+<div id="user-setup" hidden role="dialog" aria-label="Set up your trail name">
+  <div id="user-panel">
+    <p class="up-h">Who's packin'?</p>
+    <span class="up-p">Enter your name so your trail pals can see what you've added to the provisions.</span>
+    <input id="user-name-input" type="text" maxlength="30" placeholder="Your name" autocomplete="off" enterkeyhint="done">
+    <div class="color-swatches" id="color-swatches"></div>
+    <button id="user-save-btn" type="button">Hit the Trail</button>
+  </div>
+</div>
+<div id="boogie" hidden role="dialog" aria-label="A dancing Joshua tree. Tap anywhere to close.">
+<span class="note" style="left:8%;animation-delay:0s">♪</span><span class="note" style="left:22%;animation-delay:1.2s">♫</span><span class="note" style="left:38%;animation-delay:2.4s">♪</span><span class="note" style="left:56%;animation-delay:.6s">♫</span><span class="note" style="left:70%;animation-delay:1.8s">♪</span><span class="note" style="left:86%;animation-delay:3s">♫</span>
+<svg id="dancer" viewBox="0 0 100 142" aria-hidden="true">
+<ellipse class="shadow" cx="50" cy="141" rx="26" ry="3" fill="#000"/>
+<g class="hop"><g class="sway">
+<g fill="none" stroke="currentColor" stroke-linecap="round">
+<path d="M50 140V92" stroke-width="13"/>
+<path d="M50 92Q52 70 50 46" stroke-width="6"/>
+<g class="arm l"><path d="M50 96Q42 84 30 70" stroke-width="6"/><path d="M30 72Q22 62 15 55" stroke-width="4"/><use class="tf" href="#tuft" x="13" y="51" width="30" height="30"/><use class="tf b" href="#tuft" x="3" y="41" width="24" height="24"/></g>
+<g class="arm r"><path d="M50 92Q58 80 70 62" stroke-width="6"/><path d="M70 62Q78 54 85 45" stroke-width="4"/><use class="tf b" href="#tuft" x="57" y="43" width="30" height="30"/><use class="tf" href="#tuft" x="74" y="30" width="24" height="24"/></g>
+<use class="tf" href="#tuft" x="33" y="23" width="34" height="34"/>
+</g>
+<rect x="43" y="105" width="6.2" height="5" rx="2" fill="#111"/><rect x="50.8" y="105" width="6.2" height="5" rx="2" fill="#111"/><path d="M49.2 107h1.6" stroke="#111" stroke-width="1"/>
+<path d="M44 118Q50 125 56 118" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+</g></g>
+</svg>
+<p class="bt">Joshua Tree Boogie</p>
+<p class="bh">tap anywhere to stop</p>
+</div>
+<div id="second-breakfast" hidden role="dialog" aria-label="But what about second breakfast?">
+<span class="sb-leaf" style="left:5%;animation-delay:0s">🌿</span><span class="sb-leaf" style="left:18%;animation-delay:1.1s">🍄</span><span class="sb-leaf" style="left:34%;animation-delay:2.3s">🌿</span><span class="sb-leaf" style="left:52%;animation-delay:.7s">🍃</span><span class="sb-leaf" style="left:68%;animation-delay:1.9s">🌿</span><span class="sb-leaf" style="left:84%;animation-delay:3.1s">🍃</span>
+<svg id="sb-tree" viewBox="0 0 100 165" aria-hidden="true">
+  <!-- Trunk -->
+  <path d="M50 152V92" stroke-width="13" fill="none" stroke="currentColor" stroke-linecap="round"/>
+  <!-- Branches (slightly drooped, concerned) -->
+  <g fill="none" stroke="currentColor" stroke-linecap="round">
+    <path d="M50 92Q52 70 50 46" stroke-width="6"/>
+    <path d="M50 97Q42 87 32 75" stroke-width="6"/>
+    <path d="M32 77Q24 69 18 61" stroke-width="4"/>
+    <path d="M50 93Q58 83 68 68" stroke-width="6"/>
+    <path d="M68 70Q76 62 82 52" stroke-width="4"/>
+  </g>
+  <!-- Tufts -->
+  <use href="#tuft" x="13" y="51" width="30" height="30"/>
+  <use href="#tuft" x="57" y="43" width="30" height="30"/>
+  <use href="#tuft" x="33" y="23" width="34" height="34"/>
+  <use href="#tuft" x="3"  y="41" width="24" height="24"/>
+  <use href="#tuft" x="74" y="30" width="24" height="24"/>
+  <!-- Cloak -->
+  <path d="M44 112 Q29 131 29 152 L71 152 Q71 131 56 112 Q53 116 50 116 Q47 116 44 112Z" fill="#6b4420" stroke="#4a2e12" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M46 117 Q41 133 40 150" fill="none" stroke="#4a2e12" stroke-width="1" stroke-linecap="round" opacity=".5"/>
+  <path d="M54 117 Q59 133 60 150" fill="none" stroke="#4a2e12" stroke-width="1" stroke-linecap="round" opacity=".5"/>
+  <!-- Cloak clasp (little gold circle) -->
+  <circle cx="50" cy="115" r="2.8" fill="#c8a060" stroke="#8b6020" stroke-width="1.2"/>
+  <!-- Concerned eyebrows (inner corners raised = worried look) -->
+  <path d="M42 95.5 Q44.5 93 47.5 94.5" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M52.5 94.5 Q55.5 93 58 95.5" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Eyes -->
+  <rect x="42.5" y="97" width="6" height="4.5" rx="1.5" fill="#111"/>
+  <rect x="51.5" y="97" width="6" height="4.5" rx="1.5" fill="#111"/>
+  <!-- Frown -->
+  <path d="M44 108Q50 105 56 108" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Pipe stem -->
+  <path d="M44 108 Q37 108 35 113" fill="none" stroke="#8b5a30" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Pipe bowl -->
+  <ellipse cx="34" cy="114" rx="4" ry="3" fill="none" stroke="#8b5a30" stroke-width="2"/>
+  <!-- Pipe smoke wisps -->
+  <path class="sb-puff" d="M34 111 Q32 108 34 104" style="animation-delay:0s"/>
+  <path class="sb-puff" d="M36 111 Q38 108 36 104" style="animation-delay:.9s"/>
+  <path class="sb-puff" d="M33 112 Q30 109 32 105" style="animation-delay:1.8s"/>
+  <!-- Big left foot -->
+  <ellipse cx="37" cy="156" rx="13.5" ry="6" fill="#a07040"/>
+  <g fill="none" stroke="#5a3010" stroke-width="1.5" stroke-linecap="round">
+    <path d="M25 153 Q23 149 25 146"/>
+    <path d="M28 152 Q27 148 29 145"/>
+    <path d="M31 151 Q31 147 33 145"/>
+    <path d="M34 151 Q34 147 34 144"/>
+    <path d="M37 151 Q37 147 37 144"/>
+    <path d="M40 151 Q41 147 43 145"/>
+    <path d="M44 152 Q45 149 47 147"/>
+    <path d="M47 153 Q49 150 50 148"/>
+  </g>
+  <!-- Big right foot -->
+  <ellipse cx="63" cy="156" rx="13.5" ry="6" fill="#a07040"/>
+  <g fill="none" stroke="#5a3010" stroke-width="1.5" stroke-linecap="round">
+    <path d="M50 153 Q51 150 53 148"/>
+    <path d="M53 152 Q55 149 57 147"/>
+    <path d="M56 151 Q57 147 59 145"/>
+    <path d="M60 151 Q60 147 60 144"/>
+    <path d="M63 151 Q63 147 63 144"/>
+    <path d="M66 151 Q67 147 69 145"/>
+    <path d="M69 152 Q71 148 72 146"/>
+    <path d="M72 153 Q74 150 76 148"/>
+  </g>
+</svg>
+<p class="sb-title">But what about<br>second breakfast?</p>
+<p class="sb-hint">tap anywhere to continue</p>
+</div>
+<script>
+var FIREBASE_CONFIG={
+  apiKey:"AIzaSyB6k4BtbXQv1tcN-2pHC7MntzouMdIuvoE",
+  authDomain:"grocery-list-app-8ad68.firebaseapp.com",
+  databaseURL:"https://grocery-list-app-8ad68-default-rtdb.firebaseio.com",
+  projectId:"grocery-list-app-8ad68",
+  storageBucket:"grocery-list-app-8ad68.firebasestorage.app",
+  messagingSenderId:"867905031296",
+  appId:"1:867905031296:web:5ff80d7f72829b7ba96a65"
+};
+var state={cats:{},items:{}},store=null,live=false,catEls={},itemEls={};
+var root=document.getElementById('cats');
+var modeBtn=document.getElementById('mode');
+/* ---- User identity ---- */
+var USER_KEY='jt-user-v1';
+var COLORS=['#b94f28','#667b45','#2a7ab5','#7b4f9a','#b88a00','#a04060'];
+var currentUser=null;
+function loadUser(){try{currentUser=JSON.parse(localStorage.getItem(USER_KEY))}catch(e){}return currentUser}
+function saveUser(name,color){var parts=name.trim().split(/\s+/);var init=parts.length>=2?(parts[0][0]+parts[parts.length-1][0]).toUpperCase():name.trim().slice(0,1).toUpperCase();currentUser={name:name.trim(),initials:init,color:color};try{localStorage.setItem(USER_KEY,JSON.stringify(currentUser))}catch(e){}}
+function setTheme(t,save){
+  if(save)document.documentElement.setAttribute('data-anim','1');
+  document.documentElement.setAttribute('data-theme',t);modeBtn.setAttribute('aria-checked',String(t==='dark'));
+  if(save){try{localStorage.setItem('jt-theme',t)}catch(e){}}
+}
+setTheme(document.documentElement.getAttribute('data-theme')||'light',false);
+modeBtn.onclick=function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark',true)};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function byTs(a,b){return (a.t||0)-(b.t||0)}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function ico(){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 100 142');s.setAttribute('aria-hidden','true');s.innerHTML='<use href="#jtree" x="0" y="0" width="100" height="142"/>';return s}
+function stepper(val,fn){
+  var w=el('div','step'),m=el('button',null,'−'),o=el('output',null,String(val)),p=el('button',null,'+');
+  m.type=p.type='button';m.setAttribute('aria-label','Fewer');p.setAttribute('aria-label','More');
+  m.onclick=function(){fn(-1)};p.onclick=function(){fn(1)};
+  w.appendChild(m);w.appendChild(o);w.appendChild(p);return {el:w,out:o};
+}
+function clamp(n){return Math.max(1,Math.min(99,n))}
+function buildItem(id){
+  var li=el('li'),lb=el('label'),cb=el('input'),nm=el('span','n'),adder=el('span','adder'),x=el('button','x','×');
+  cb.type='checkbox';cb.onchange=function(){store&&store.patch('items',id,{done:cb.checked})};
+  var st=stepper(1,function(d){var it=state.items[id];if(it&&store)store.patch('items',id,{qty:clamp((it.qty||1)+d)})});
+  x.type='button';x.setAttribute('aria-label','Remove item');x.onclick=function(){store&&store.del('items',id)};
+  lb.appendChild(cb);lb.appendChild(nm);lb.appendChild(adder);li.appendChild(lb);li.appendChild(st.el);li.appendChild(x);
+  return {li:li,cb:cb,nm:nm,adder:adder,out:st.out};
+}
+function buildCat(cid){
+  var sec=el('section'),head=el('div','ch'),h=el('h2'),del=el('button','x','×'),ul=el('ul'),add=el('div','add');
+  head.appendChild(ico());head.appendChild(h);head.appendChild(del);
+  del.type='button';del.setAttribute('aria-label','Remove category');
+  var armed=false,tm;
+  del.onclick=function(){
+    if(!armed){armed=true;del.textContent='Sure?';del.style.fontSize='.85rem';tm=setTimeout(function(){armed=false;del.textContent='×';del.style.fontSize=''},3000);return}
+    clearTimeout(tm);if(!store)return;
+    Object.keys(state.items).forEach(function(i){if(state.items[i].cat===cid)store.del('items',i)});
+    store.del('cats',cid);
+  };
+  h.addEventListener('click',function(){
+    var edit=document.createElement('input');
+    edit.type='text';edit.className='cat-name-edit';
+    edit.value=state.cats[cid]?state.cats[cid].name:'';
+    edit.maxLength=60;edit.setAttribute('enterkeyhint','done');edit.setAttribute('aria-label','Rename category');
+    h.style.display='none';
+    h.parentNode.insertBefore(edit,h.nextSibling);
+    edit.focus();edit.select();
+    function commit(){
+      var n=edit.value.trim();
+      edit.remove();h.style.display='';
+      if(n&&store&&state.cats[cid]&&n!==state.cats[cid].name)store.patch('cats',cid,{name:n});
+      if(n)h.textContent=n;
+    }
+    edit.onblur=commit;
+    edit.onkeydown=function(e){
+      if(e.key==='Enter'){e.preventDefault();edit.blur();}
+      if(e.key==='Escape'){edit.value=state.cats[cid]?state.cats[cid].name:'';edit.blur();}
+    };
+  });
+  var inp=el('input','txt'),go=el('button','go','Add');
+  inp.type='text';inp.maxLength=80;inp.placeholder='Add a provision…';inp.autocomplete='off';inp.setAttribute('enterkeyhint','done');
+  go.type='button';
+  function addIt(){
+    var n=inp.value.trim();if(!n||!store)return;
+    var newItem={cat:cid,name:n,qty:1,done:false,t:Date.now()};
+    if(currentUser)newItem.addedBy={name:currentUser.name.slice(0,8),color:currentUser.color};
+    store.put('items',uid(),newItem);
+    inp.value='';inp.focus();
+  }
+  go.onclick=addIt;inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();addIt()}};
+  add.appendChild(inp);add.appendChild(go);
+  sec.appendChild(head);sec.appendChild(ul);sec.appendChild(add);
+  return {sec:sec,h:h,ul:ul};
+}
+function render(){
+  var cids=Object.keys(state.cats).sort(function(a,b){return byTs(state.cats[a],state.cats[b])});
+  document.getElementById('empty').hidden=cids.length>0;
+  Object.keys(itemEls).forEach(function(id){var it=state.items[id];if(!it||!state.cats[it.cat]){itemEls[id].li.remove();delete itemEls[id]}});
+  Object.keys(catEls).forEach(function(id){if(!state.cats[id]){catEls[id].sec.remove();delete catEls[id]}});
+  var ref=root.firstChild,total=0,done=0;
+  cids.forEach(function(cid){
+    var ce=catEls[cid]||(catEls[cid]=buildCat(cid));
+    ce.h.textContent=state.cats[cid].name;
+    if(ce.sec!==ref)root.insertBefore(ce.sec,ref);else ref=ref.nextSibling;
+    var iids=Object.keys(state.items).filter(function(i){return state.items[i].cat===cid}).sort(function(a,b){return byTs(state.items[a],state.items[b])});
+    var r2=ce.ul.firstChild;
+    iids.forEach(function(iid){
+      var it=state.items[iid],ie=itemEls[iid]||(itemEls[iid]=buildItem(iid));
+      ie.nm.textContent=it.name;ie.out.textContent=it.qty||1;ie.cb.checked=!!it.done;ie.li.classList.toggle('done',!!it.done);
+      if(it.addedBy){ie.adder.textContent=it.addedBy.name||it.addedBy.initials;ie.adder.style.color=it.addedBy.color}else{ie.adder.textContent=''}
+      if(ie.li!==r2)ce.ul.insertBefore(ie.li,r2);else r2=r2.nextSibling;
+      total++;if(it.done)done++;
+    });
+  });
+  document.getElementById('count').textContent=done+' of '+total+' packed';
+  var s=document.getElementById('sync');
+  s.textContent=live?'● Live with the caravan':'○ Saved on this device only';
+  s.className='chip'+(live?' on':'');
+  // Trail party
+  var trail={};
+  Object.keys(state.items).forEach(function(id){var it=state.items[id];if(it.addedBy){var k=it.addedBy.color+'|'+(it.addedBy.name||it.addedBy.initials);trail[k]=it.addedBy;}});
+  if(currentUser){var ck=currentUser.color+'|'+currentUser.name.slice(0,8);trail[ck]={name:currentUser.name.slice(0,8),color:currentUser.color};}
+  var pn=document.getElementById('trail-party-names');
+  pn.innerHTML='';
+  Object.keys(trail).forEach(function(k){var u=trail[k];var chip=document.createElement('span');chip.className='trail-chip';chip.textContent=u.name||u.initials;chip.style.color=u.color;chip.style.borderColor=u.color;pn.appendChild(chip);});
+  document.getElementById('trail-party').hidden=Object.keys(trail).length===0;
+}
+function localStore(){
+  var K='jt-grocery-v1';
+  try{var s=JSON.parse(localStorage.getItem(K));if(s&&s.cats&&s.items)state=s}catch(e){}
+  function save(){try{localStorage.setItem(K,JSON.stringify(state))}catch(e){}render()}
+  return {
+    put:function(k,id,d){state[k][id]=d;save()},
+    patch:function(k,id,f){if(state[k][id]){state[k][id]=Object.assign({},state[k][id],f);save()}},
+    del:function(k,id){delete state[k][id];save()}
+  };
+}
+function dbStore(db){
+  ['cats','items'].forEach(function(k){
+    db.collection(k).onSnapshot(function(snap){
+      var o={};snap.docs.forEach(function(d){o[d.id]=Object.assign({},d.data())});
+      state[k]=o;render();
+    },function(){});
+  });
+  function ref(k,id){return db.doc(k+'/'+id)}
+  function guard(p){if(p&&p.catch)p.catch(function(){})}
+  return {
+    put:function(k,id,d){guard(ref(k,id).set(d))},
+    patch:function(k,id,f){guard(ref(k,id).update(f))},
+    del:function(k,id){guard(ref(k,id).delete())}
+  };
+}
+function plant(){
+  var inp=document.getElementById('newcat'),n=inp.value.trim();
+  if(!n||!store)return;
+  store.put('cats',uid(),{name:n,t:Date.now()});
+  if(/^breakfast$/i.test(n))openSecondBreakfast();
+  inp.value='';inp.focus();
+}
+document.getElementById('plant').onclick=plant;
+document.getElementById('newcat').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();plant()}};
+var resetArmed=false,resetTm;
+document.getElementById('reset').onclick=function(){
+  var btn=this;
+  if(!resetArmed){
+    resetArmed=true;
+    btn.textContent='Are you sure, partner? That\'ll clear the saddle.';
+    resetTm=setTimeout(function(){resetArmed=false;btn.textContent='Unpack everything'},4000);
+    return;
+  }
+  clearTimeout(resetTm);resetArmed=false;btn.textContent='Unpack everything';
+  if(!store)return;
+  Object.keys(state.items).forEach(function(i){
+    if(state.items[i].done){state.items[i]=Object.assign({},state.items[i],{done:false});store.patch('items',i,{done:false})}
+  });
+  render();
+};
+function fail(){var s=document.getElementById('sync');s.textContent='⚠ Couldn’t save. Check Firebase rules';s.className='chip'}
+render();
+(function(){
+  var cfg=FIREBASE_CONFIG,B='https://www.gstatic.com/firebasejs/10.12.2/',settled=false,timer;
+  function done(){settled=true;clearTimeout(timer)}
+  function useLocal(){if(settled)return;done();store=localStore();render()}
+  function tryFirebase(){
+    if(settled)return;
+    if(String(cfg.databaseURL).indexOf('PASTE')>=0){useLocal();return}
+    Promise.all([import(B+'firebase-app.js'),import(B+'firebase-database.js')]).then(function(m){
+      if(settled)return;
+      var D=m[1],fdb=D.getDatabase(m[0].initializeApp(cfg));
+      var P=function(k,id){return D.ref(fdb,'jt/'+k+'/'+id)};
+      done();
+      store={
+        put:function(k,id,d){D.set(P(k,id),d).catch(fail)},
+        patch:function(k,id,f){D.update(P(k,id),f).catch(fail)},
+        del:function(k,id){D.remove(P(k,id)).catch(fail)}
+      };
+      D.onValue(D.ref(fdb,'jt'),function(snap){
+        var v=snap.val()||{};state.cats=v.cats||{};state.items=v.items||{};live=true;render();
+      },function(){live=false;render()});
+    }).catch(useLocal);
+  }
+  timer=setTimeout(useLocal,8000);
+  if(window.claude&&window.claude.use){
+    Promise.resolve(window.claude.use('db')).then(function(db){
+      if(settled)return;
+      if(db){done();live=true;store=dbStore(db);render()}else tryFirebase();
+    },tryFirebase);
+  }else tryFirebase();
+})();
+
+/* ---- User setup modal ---- */
+(function(){
+  var modal=document.getElementById('user-setup');
+  var sc=document.getElementById('color-swatches');
+  var selectedColor=COLORS[0];
+  loadUser();
+  COLORS.forEach(function(c){
+    var sw=document.createElement('button');
+    sw.type='button';sw.className='color-swatch';sw.style.background=c;
+    sw.setAttribute('aria-label','Color '+c);
+    sw.onclick=function(){
+      selectedColor=c;
+      sc.querySelectorAll('.color-swatch').forEach(function(s){s.classList.toggle('selected',s===sw)});
+    };
+    sc.appendChild(sw);
+  });
+  function openUserModal(){
+    var nameInp=document.getElementById('user-name-input');
+    if(currentUser){nameInp.value=currentUser.name||'';selectedColor=currentUser.color||COLORS[0];}
+    else{nameInp.value='';selectedColor=COLORS[0];}
+    sc.querySelectorAll('.color-swatch').forEach(function(sw,i){sw.classList.toggle('selected',COLORS[i]===selectedColor)});
+    modal.removeAttribute('hidden');
+    setTimeout(function(){nameInp.focus();nameInp.select()},50);
+  }
+  if(!currentUser)openUserModal();
+  document.getElementById('user-save-btn').onclick=function(){
+    var name=document.getElementById('user-name-input').value.trim();
+    if(!name){document.getElementById('user-name-input').focus();return}
+    saveUser(name,selectedColor);
+    modal.setAttribute('hidden','');
+  };
+  document.getElementById('user-name-input').onkeydown=function(e){
+    if(e.key==='Enter'){e.preventDefault();document.getElementById('user-save-btn').click()}
+  };
+  document.getElementById('update-profile-btn').onclick=openUserModal;
+})();
+
+/* ---- Easter egg: Second Breakfast ---- */
+var sbEl=document.getElementById('second-breakfast'),sbOpenedAt=0;
+function openSecondBreakfast(){if(!sbEl.hidden)return;sbEl.hidden=false;sbOpenedAt=Date.now();document.body.style.overflow='hidden';}
+function closeSecondBreakfast(){if(sbEl.hidden||Date.now()-sbOpenedAt<400)return;sbEl.hidden=true;document.body.style.overflow='';}
+sbEl.addEventListener('click',closeSecondBreakfast);
+document.addEventListener('keydown',function(e){if(!sbEl.hidden&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){e.preventDefault();closeSecondBreakfast();}});
+
+/* ---- Easter egg: the Joshua Tree Boogie ---- */
+var boogie=document.getElementById('boogie'),openedAt=0,audio=null;
+function startMusic(){
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  var ctx=new AC();if(ctx.resume)ctx.resume();
+  var master=ctx.createGain();master.gain.value=.55;
+  var comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+  var step=60/124/4,next=ctx.currentTime+.08,n=0;
+  var nb=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.2),ctx.sampleRate),nd=nb.getChannelData(0);
+  for(var q=0;q<nd.length;q++)nd[q]=Math.random()*2-1;
+  var roots=[0,-4,3,-2];
+  var m1=[12,-1,15,-1,12,10,-1,7,12,-1,15,17,15,12,-1,-1];
+  var m2=[7,-1,10,-1,7,5,-1,3,7,10,12,-1,15,12,10,-1];
+  function tone(type,f,t,d,v){var o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.03)}
+  function kick(t){var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(master);o.start(t);o.stop(t+.22)}
+  function hit(t,type,freq,v,d){var src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=nb;f.type=type;f.frequency.value=freq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);src.connect(f);f.connect(g);g.connect(master);src.start(t);src.stop(t+d+.02)}
+  function boing(t){var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(250,t);o.frequency.exponentialRampToValueAtTime(1100,t+.2);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(master);o.start(t);o.stop(t+.27)}
+  function sched(){
+    while(next<ctx.currentTime+.25){
+      var s=n%16,bar=Math.floor(n/16),root=roots[bar%4];
+      if(s%4===0)kick(next);
+      if(s%2===1)hit(next,'highpass',7000,.22,.04);
+      if(s===4||s===12)hit(next,'bandpass',1800,.5,.12);
+      tone('triangle',110*Math.pow(2,(root+(s%2?12:0))/12),next,step*.9,.5);
+      var m=(bar%2?m2:m1)[s];
+      if(m>=0)tone('square',220*Math.pow(2,m/12),next,step*.8,.07);
+      if(s===15&&bar%2)boing(next);
+      next+=step;n++;
+    }
+  }
+  var id=setInterval(sched,60);sched();
+  audio={ctx:ctx,id:id,master:master};
+}
+function stopMusic(){
+  if(!audio)return;var a=audio;audio=null;clearInterval(a.id);
+  try{a.master.gain.setTargetAtTime(0,a.ctx.currentTime,.05);setTimeout(function(){try{a.ctx.close()}catch(e){}},400)}catch(e){}
+}
+function openBoogie(){
+  if(!boogie.hidden)return;
+  boogie.hidden=false;openedAt=Date.now();document.body.style.overflow='hidden';
+  try{startMusic()}catch(e){}
+}
+function closeBoogie(){
+  if(boogie.hidden||Date.now()-openedAt<400)return;
+  boogie.hidden=true;document.body.style.overflow='';stopMusic();
+}
+var treeBtn=document.querySelector('.trees');
+treeBtn.addEventListener('click',openBoogie);
+treeBtn.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openBoogie()}});
+boogie.addEventListener('click',closeBoogie);
+document.addEventListener('keydown',function(e){if(!boogie.hidden&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){e.preventDefault();closeBoogie()}});
+document.addEventListener('visibilitychange',function(){if(document.hidden){openedAt=0;closeBoogie()}});
+</script>
+</body>
+</html>

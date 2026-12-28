@@ -18,6 +18,7 @@
   <nav class="tabs">
     <button class="tab active" data-tab="dailies">Dailies</button>
     <button class="tab" data-tab="party">Party</button>
+    <button class="tab" data-tab="lists">Lists</button>
   </nav>
 
   <!-- ── Dailies ── -->
@@ -77,6 +78,72 @@
         <a class="marquee-btn" href="/mosaics/">MOSAICS</a>
         <a class="marquee-btn" href="/mosaics/">MOSAICS</a>
       </div>
+    </div>
+
+    <div class="marquee">
+      <div class="marquee-track scroll-right">
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <!-- duplicate set for seamless loop -->
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+        <a class="marquee-btn" href="/tiles/">TILES</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Lists ── -->
+  <div id="lists" class="tab-content">
+
+    <div id="lists-landing">
+      <button class="list-card" id="open-jt-list">
+        <svg viewBox="0 0 100 142" class="list-card-icon" aria-hidden="true">
+          <defs>
+            <symbol id="lc-tuft" viewBox="-14 -14 28 28" overflow="visible">
+              <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line y2="-13"/><line y2="-13" transform="rotate(30)"/><line y2="-13" transform="rotate(60)"/>
+                <line y2="-13" transform="rotate(90)"/><line y2="-13" transform="rotate(120)"/><line y2="-13" transform="rotate(150)"/>
+                <line y2="-13" transform="rotate(180)"/><line y2="-13" transform="rotate(210)"/><line y2="-13" transform="rotate(240)"/>
+                <line y2="-13" transform="rotate(270)"/><line y2="-13" transform="rotate(300)"/><line y2="-13" transform="rotate(330)"/>
+              </g>
+            </symbol>
+          </defs>
+          <g fill="none" stroke="currentColor" stroke-linecap="round">
+            <path d="M50 140V92" stroke-width="8"/>
+            <path d="M50 96Q42 84 30 70" stroke-width="5"/>
+            <path d="M50 92Q58 80 70 62" stroke-width="5"/>
+            <path d="M50 92Q52 70 50 46" stroke-width="5"/>
+            <path d="M30 72Q22 62 15 55" stroke-width="3.5"/>
+            <path d="M70 62Q78 54 85 45" stroke-width="3.5"/>
+          </g>
+          <use href="#lc-tuft" x="13" y="51" width="30" height="30"/>
+          <use href="#lc-tuft" x="57" y="43" width="30" height="30"/>
+          <use href="#lc-tuft" x="33" y="23" width="34" height="34"/>
+          <use href="#lc-tuft" x="3"  y="41" width="24" height="24"/>
+          <use href="#lc-tuft" x="74" y="30" width="24" height="24"/>
+        </svg>
+        <span class="list-card-name">Joshua Tree Provisions</span>
+      </button>
+    </div>
+
+    <div id="lists-viewer">
+      <iframe id="lists-frame" src="" title="Grocery List"></iframe>
     </div>
 
   </div>
@@ -165,8 +232,37 @@
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         tab.classList.add('active');
         document.getElementById(tab.dataset.tab).classList.add('active');
+        // Clicking Lists resets to landing (back navigation)
+        if (tab.dataset.tab === 'lists') {
+          const viewer  = document.getElementById('lists-viewer');
+          const landing = document.getElementById('lists-landing');
+          if (viewer && landing) {
+            viewer.style.display  = 'none';
+            landing.style.display = '';
+          }
+        }
       });
     });
+  </script>
+
+  <script>
+    // ── Lists landing / viewer ──
+    (function () {
+      const landing  = document.getElementById('lists-landing');
+      const viewer   = document.getElementById('lists-viewer');
+      const frame    = document.getElementById('lists-frame');
+      let frameLoaded = false;
+
+      document.getElementById('open-jt-list').addEventListener('click', () => {
+        if (!frameLoaded) {
+          frame.src = '/lists/grocery-list-joshuatree.html';
+          frameLoaded = true;
+        }
+        landing.style.display = 'none';
+        viewer.style.display  = 'flex';
+      });
+
+    })();
   </script>
 
   <script>
@@ -216,7 +312,7 @@
       spawn();
 
       const getPlatforms = () =>
-        Array.from(document.querySelectorAll('.marquee-btn, .brackets-btn'))
+        Array.from(document.querySelectorAll('.marquee-btn, .brackets-btn, .list-card'))
           .map(el => ({ el, r: el.getBoundingClientRect() }))
           .filter(p => p.r.width > 0 && p.r.top < canvas.height + 20);
 
@@ -417,7 +513,14 @@
         }
       }
 
-      (function loop() { update(); draw(); requestAnimationFrame(loop); })();
+      (function loop() {
+        if (document.getElementById('lists').classList.contains('active')) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        } else {
+          update(); draw();
+        }
+        requestAnimationFrame(loop);
+      })();
     })();
   </script>
 

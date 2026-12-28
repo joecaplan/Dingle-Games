@@ -97,22 +97,22 @@
   "2026-04-01": {
     "imageSrc": "images/0401_Hand.jpg",
     "answer": "Hand",
-    "decoys": ["Foot", "Ear", "Nose", "Elbow", "Knee", "Shoulder", "Neck", "Wrist", "Chin"]
+    "decoys": ["Foot", "Ear", "Nose", "Elbow", "Knee", "Shoulder", "Neck", "Brain", "Chin"]
   },
   "2026-04-02": {
     "imageSrc": "images/0402_Candle.jpg",
     "answer": "Candle",
-    "decoys": ["Torch", "Lantern", "Flashlight", "Lighthouse", "Spotlight", "Ember", "Glow", "Neon", "Sunbeam"]
+    "decoys": ["Torch", "Lantern", "Flashlight", "Lighthouse", "Spotlight", "Stove", "Campfire", "Neon Light", "Sunbeam"]
   },
   "2026-04-03": {
     "imageSrc": "images/0403_Frog.jpg",
     "answer": "Frog",
-    "decoys": ["Blueberry", "Sapphire", "Ocean", "Bluejay", "Smurf", "Denim", "Blueprint", "Cobalt", "Navy"]
+    "decoys": ["Blueberry", "Sapphire", "Ocean", "Bluejay", "Smurf", "Denim", "Blueprint", "Cobalt", "Blue Bonnet"]
   },
   "2026-04-04": {
     "imageSrc": "images/0404_Lightning.jpg",
     "answer": "Lightning",
-    "decoys": ["Thunder", "Storm", "Hail", "Tornado", "Lavender", "Violet", "Grape", "Amethyst", "Plum"]
+    "decoys": ["Tornado", "Earthquake", "Hail", "Snow", "Lavender", "Violet", "Grape", "Amethyst", "Plum"]
   },
   "2026-04-05": {
     "imageSrc": "images/0405_CoffeeBeans.jpg",

@@ -202,6 +202,73 @@ body {
   50%       { top: 45vh; transform: translateX(-50%); }
 }
 
+/* ── Lists ── */
+
+#lists.tab-content.active {
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  padding: 2rem 1rem;
+}
+
+#lists-landing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  justify-content: center;
+  align-items: center;
+}
+
+.list-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 2.2rem 2.6rem;
+  border: 2px solid var(--cream);
+  border-radius: 16px;
+  background: none;
+  color: var(--cream);
+  font-family: 'PT Mono', monospace;
+  font-size: 0.88rem;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  text-align: center;
+}
+
+.list-card:hover,
+.list-card.stickman-on {
+  background: var(--cream);
+  color: var(--bg);
+}
+
+.list-card-icon {
+  width: 56px;
+  height: auto;
+  color: currentColor;
+  overflow: visible;
+}
+
+#lists-viewer {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+
+#lists-frame {
+  flex: 1;
+  min-height: 0;
+  border: none;
+  width: 100%;
+  display: block;
+  min-height: calc(100vh - 160px);
+}
+
 /* ── Footer ── */
 
 .site-footer {
