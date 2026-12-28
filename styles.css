@@ -239,6 +239,9 @@ body {
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
   text-align: center;
+  /* Keep card wide enough for text to stay on one line on most phones */
+  min-width: min(330px, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
 }
 
 .list-card:hover,
