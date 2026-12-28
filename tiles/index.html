@@ -394,11 +394,14 @@
     const CANVAS_SIZE = TILE_SIZE * GRID; // 384
     const MAX_WRONG   = 4;
     // Fraction of still-wrong tiles to auto-snap after each wrong guess
-    const REVEAL_FRACS = [0.25, 0.5, 0.75, 1.0];
+    const REVEAL_FRACS         = [0.25, 0.50, 0.75, 1.0]; // today's puzzle
+    const REVEAL_FRACS_ARCHIVE = [0.10, 0.25, 0.50, 1.0]; // archive: stingier reveals
 
     let puzzle       = null;
     let rotations    = [];
     let tiles        = [];
+    let tileOrder    = []; // tileOrder[visualPos] = originalTileIndex
+    let offscreenTiles = []; // per-tile source canvases (correct pixel data)
     let attempt      = 0;
     let gameOver     = false;
     let todayKey     = '';
@@ -457,110 +460,126 @@
     function buildGrid(offscreen) {
       const grid = document.getElementById('tile-grid');
       grid.innerHTML = '';
-      rotations = [];
-      tiles     = [];
+      rotations    = [];
+      tiles        = [];
+      tileOrder    = [];
+      offscreenTiles = [];
 
-      for (let row = 0; row < GRID; row++) {
-        for (let col = 0; col < GRID; col++) {
-          const idx = row * GRID + col;
+      const N = GRID * GRID;
 
-          const canvas = document.createElement('canvas');
-          canvas.width  = TILE_SIZE;
-          canvas.height = TILE_SIZE;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(offscreen, -col * TILE_SIZE, -row * TILE_SIZE);
+      // Slice offscreen into per-tile sources (ground truth pixel data)
+      for (let i = 0; i < N; i++) {
+        const row = Math.floor(i / GRID), col = i % GRID;
+        const c = document.createElement('canvas');
+        c.width = TILE_SIZE; c.height = TILE_SIZE;
+        c.getContext('2d').drawImage(offscreen, -col * TILE_SIZE, -row * TILE_SIZE);
+        offscreenTiles.push(c);
+      }
 
-          const rot = [0, 90, 180, 270][Math.floor(Math.random() * 4)];
-          rotations.push(rot);
-          canvas.style.transform = `rotate(${rot}deg)`;
+      // Shuffle which tile content goes in each visual slot
+      const order = Array.from({ length: N }, (_, i) => i);
+      shuffleArr(order);
+      tileOrder = [...order];
 
-          const wrap = document.createElement('div');
-          wrap.className = 'tile-wrapper';
-          wrap.dataset.idx = idx;
-          wrap.draggable = true;
-          wrap.appendChild(canvas);
+      for (let visualPos = 0; visualPos < N; visualPos++) {
+        const srcIdx = order[visualPos];
 
-          // ── Click (mouse only — touch is handled via touchend) ──
-          wrap.addEventListener('click', () => clickTile(idx));
+        const canvas = document.createElement('canvas');
+        canvas.width  = TILE_SIZE;
+        canvas.height = TILE_SIZE;
+        canvas.getContext('2d').drawImage(offscreenTiles[srcIdx], 0, 0);
 
-          // ── Mouse drag ──
-          wrap.addEventListener('dragstart', e => {
-            if (gameOver) { e.preventDefault(); return; }
-            dragSrcIdx = idx;
-            e.dataTransfer.effectAllowed = 'move';
-            setTimeout(() => wrap.classList.add('dragging'), 0);
-          });
-          wrap.addEventListener('dragend', () => {
-            wrap.classList.remove('dragging');
-            clearDragOver();
-            dragSrcIdx = null;
-          });
-          wrap.addEventListener('dragover', e => {
-            if (dragSrcIdx === null || dragSrcIdx === idx) return;
+        // Never start at 0° — force every tile to be visibly wrong
+        const rot = [90, 180, 270][Math.floor(Math.random() * 3)];
+        rotations.push(rot);
+        canvas.style.transform = `rotate(${rot}deg)`;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'tile-wrapper';
+        wrap.dataset.idx = visualPos;
+        wrap.draggable = true;
+        wrap.appendChild(canvas);
+
+        // ── Click (mouse only — touch is handled via touchend) ──
+        wrap.addEventListener('click', () => clickTile(visualPos));
+
+        // ── Mouse drag ──
+        wrap.addEventListener('dragstart', e => {
+          if (gameOver) { e.preventDefault(); return; }
+          dragSrcIdx = visualPos;
+          e.dataTransfer.effectAllowed = 'move';
+          setTimeout(() => wrap.classList.add('dragging'), 0);
+        });
+        wrap.addEventListener('dragend', () => {
+          wrap.classList.remove('dragging');
+          clearDragOver();
+          dragSrcIdx = null;
+        });
+        wrap.addEventListener('dragover', e => {
+          if (dragSrcIdx === null || dragSrcIdx === visualPos) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          clearDragOver();
+          wrap.classList.add('drag-over');
+        });
+        wrap.addEventListener('dragleave', e => {
+          if (!wrap.contains(e.relatedTarget)) wrap.classList.remove('drag-over');
+        });
+        wrap.addEventListener('drop', e => {
+          e.preventDefault();
+          if (dragSrcIdx !== null && dragSrcIdx !== visualPos) swapTiles(dragSrcIdx, visualPos);
+          wrap.classList.remove('drag-over');
+        });
+
+        // ── Touch drag (tap = rotate, drag = swap) ──
+        wrap.addEventListener('touchstart', e => {
+          touchState = {
+            srcIdx: visualPos,
+            startX: e.touches[0].clientX,
+            startY: e.touches[0].clientY,
+            dragging: false
+          };
+        }, { passive: true });
+
+        wrap.addEventListener('touchmove', e => {
+          if (!touchState) return;
+          const dx = e.touches[0].clientX - touchState.startX;
+          const dy = e.touches[0].clientY - touchState.startY;
+          if (!touchState.dragging && Math.sqrt(dx * dx + dy * dy) > 8) {
+            touchState.dragging = true;
+          }
+          if (touchState.dragging) {
             e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
+            const el = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+            const target = el?.closest('.tile-wrapper');
             clearDragOver();
-            wrap.classList.add('drag-over');
-          });
-          wrap.addEventListener('dragleave', e => {
-            if (!wrap.contains(e.relatedTarget)) wrap.classList.remove('drag-over');
-          });
-          wrap.addEventListener('drop', e => {
-            e.preventDefault();
-            if (dragSrcIdx !== null && dragSrcIdx !== idx) swapTiles(dragSrcIdx, idx);
-            wrap.classList.remove('drag-over');
-          });
-
-          // ── Touch drag (tap = rotate, drag = swap) ──
-          wrap.addEventListener('touchstart', e => {
-            touchState = {
-              srcIdx: idx,
-              startX: e.touches[0].clientX,
-              startY: e.touches[0].clientY,
-              dragging: false
-            };
-          }, { passive: true });
-
-          wrap.addEventListener('touchmove', e => {
-            if (!touchState) return;
-            const dx = e.touches[0].clientX - touchState.startX;
-            const dy = e.touches[0].clientY - touchState.startY;
-            if (!touchState.dragging && Math.sqrt(dx * dx + dy * dy) > 8) {
-              touchState.dragging = true;
+            if (target && target.dataset.idx !== String(touchState.srcIdx)) {
+              target.classList.add('drag-over');
             }
-            if (touchState.dragging) {
-              e.preventDefault();
-              const el = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
-              const target = el?.closest('.tile-wrapper');
-              clearDragOver();
-              if (target && target.dataset.idx !== String(touchState.srcIdx)) {
-                target.classList.add('drag-over');
+          }
+        }, { passive: false });
+
+        wrap.addEventListener('touchend', e => {
+          if (!touchState) return;
+          clearDragOver();
+          if (touchState.dragging) {
+            const el = document.elementFromPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+            const target = el?.closest('.tile-wrapper');
+            if (target) {
+              const destIdx = Number(target.dataset.idx);
+              if (!isNaN(destIdx) && destIdx !== touchState.srcIdx) {
+                swapTiles(touchState.srcIdx, destIdx);
               }
             }
-          }, { passive: false });
+          } else {
+            clickTile(touchState.srcIdx);
+          }
+          e.preventDefault(); // prevent synthetic click from also firing
+          touchState = null;
+        }, { passive: false });
 
-          wrap.addEventListener('touchend', e => {
-            if (!touchState) return;
-            clearDragOver();
-            if (touchState.dragging) {
-              const el = document.elementFromPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-              const target = el?.closest('.tile-wrapper');
-              if (target) {
-                const destIdx = Number(target.dataset.idx);
-                if (!isNaN(destIdx) && destIdx !== touchState.srcIdx) {
-                  swapTiles(touchState.srcIdx, destIdx);
-                }
-              }
-            } else {
-              clickTile(touchState.srcIdx);
-            }
-            e.preventDefault(); // prevent synthetic click from also firing
-            touchState = null;
-          }, { passive: false });
-
-          grid.appendChild(wrap);
-          tiles.push(canvas);
-        }
+        grid.appendChild(wrap);
+        tiles.push(canvas);
       }
     }
 
@@ -579,8 +598,9 @@
       const dataB = ctxB.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
       ctxA.putImageData(dataB, 0, 0);
       ctxB.putImageData(dataA, 0, 0);
-      // Swap rotations
+      // Swap rotations and position tracking
       [rotations[idxA], rotations[idxB]] = [rotations[idxB], rotations[idxA]];
+      [tileOrder[idxA], tileOrder[idxB]] = [tileOrder[idxB], tileOrder[idxA]];
       tiles[idxA].style.transform = `rotate(${rotations[idxA]}deg)`;
       tiles[idxB].style.transform = `rotate(${rotations[idxB]}deg)`;
     }
@@ -591,19 +611,44 @@
 
     // ── Progressive reveal on wrong guess ─────────────────────────────────────
     function revealTiles(fraction) {
-      // Collect indices of tiles still not aligned to a multiple of 360°
+      // Build reverse lookup: originalTileIndex → current visualPos
+      const tileAtPos = new Array(tileOrder.length);
+      tileOrder.forEach((tileIdx, vp) => { tileAtPos[tileIdx] = vp; });
+
+      // Collect positions that are wrong (misplaced tile OR wrong rotation)
       const wrong = [];
-      for (let i = 0; i < rotations.length; i++) {
-        if (rotations[i] % 360 !== 0) wrong.push(i);
+      for (let i = 0; i < tileOrder.length; i++) {
+        if (tileOrder[i] !== i || rotations[i] % 360 !== 0) wrong.push(i);
       }
       shuffleArr(wrong);
       const count = fraction === 1.0 ? wrong.length : Math.ceil(wrong.length * fraction);
-      wrong.slice(0, count).forEach(i => {
-        // Snap forward to the next multiple of 360° so the animation goes clockwise
-        const remainder = rotations[i] % 360;
-        rotations[i] += (360 - remainder);
-        tiles[i].style.transition = 'transform 0.4s ease';
-        tiles[i].style.transform  = `rotate(${rotations[i]}deg)`;
+
+      wrong.slice(0, count).forEach(vp => {
+        // Step 1: if wrong tile is here, swap in the correct one
+        if (tileOrder[vp] !== vp) {
+          const srcPos = tileAtPos[vp]; // where the correct tile currently lives
+          if (srcPos !== undefined && srcPos !== vp) {
+            const ctxA = tiles[vp].getContext('2d');
+            const ctxB = tiles[srcPos].getContext('2d');
+            const dataA = ctxA.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
+            const dataB = ctxB.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
+            ctxA.putImageData(dataB, 0, 0);
+            ctxB.putImageData(dataA, 0, 0);
+            // Keep tileAtPos consistent for subsequent iterations
+            tileAtPos[tileOrder[vp]] = srcPos;
+            tileAtPos[vp] = vp;
+            [tileOrder[vp], tileOrder[srcPos]] = [tileOrder[srcPos], tileOrder[vp]];
+            // Rotation travels with tile content
+            [rotations[vp], rotations[srcPos]] = [rotations[srcPos], rotations[vp]];
+            tiles[srcPos].style.transition = 'transform 0.3s ease';
+            tiles[srcPos].style.transform  = `rotate(${rotations[srcPos]}deg)`;
+          }
+        }
+        // Step 2: snap rotation forward to next multiple of 360°
+        const remainder = rotations[vp] % 360;
+        if (remainder !== 0) rotations[vp] += (360 - remainder);
+        tiles[vp].style.transition = 'transform 0.4s ease';
+        tiles[vp].style.transform  = `rotate(${rotations[vp]}deg)`;
       });
     }
 
@@ -636,7 +681,7 @@
         btn.disabled = true;
         attempt++;
         updateDots(attempt);
-        revealTiles(REVEAL_FRACS[attempt - 1]);
+        revealTiles((isArchive ? REVEAL_FRACS_ARCHIVE : REVEAL_FRACS)[attempt - 1]);
 
         if (attempt >= MAX_WRONG) {
           gameOver = true;
