@@ -232,37 +232,15 @@
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         tab.classList.add('active');
         document.getElementById(tab.dataset.tab).classList.add('active');
-        // Clicking Lists resets to landing (back navigation)
-        if (tab.dataset.tab === 'lists') {
-          const viewer  = document.getElementById('lists-viewer');
-          const landing = document.getElementById('lists-landing');
-          if (viewer && landing) {
-            viewer.style.display  = 'none';
-            landing.style.display = '';
-          }
-        }
       });
     });
   </script>
 
   <script>
-    // ── Lists landing / viewer ──
-    (function () {
-      const landing  = document.getElementById('lists-landing');
-      const viewer   = document.getElementById('lists-viewer');
-      const frame    = document.getElementById('lists-frame');
-      let frameLoaded = false;
-
-      document.getElementById('open-jt-list').addEventListener('click', () => {
-        if (!frameLoaded) {
-          frame.src = '/lists/grocery-list-joshuatree.html';
-          frameLoaded = true;
-        }
-        landing.style.display = 'none';
-        viewer.style.display  = 'flex';
-      });
-
-    })();
+    // ── Lists landing ──
+    document.getElementById('open-jt-list').addEventListener('click', () => {
+      window.location.href = '/lists/grocery-list-joshuatree.html';
+    });
   </script>
 
   <script>

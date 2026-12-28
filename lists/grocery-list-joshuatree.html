@@ -62,6 +62,8 @@ button{font:inherit;cursor:pointer;color:var(--ink)}
 .newcat h3{margin:0;padding:14px 16px 0;font-family:Rye,Georgia,serif;font-weight:400;font-size:1.15rem;color:var(--sage)}
 .newcat .add{border-top:none}
 .newcat .go{background:var(--sage)}
+.back-link{position:absolute;top:12px;left:12px;z-index:2;font-size:.75rem;font-weight:700;color:rgba(255,255,255,.85);text-decoration:none;letter-spacing:.04em;background:rgba(25,18,45,.3);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:5px 11px;line-height:1}
+.back-link:hover{background:rgba(25,18,45,.55)}
 footer{text-align:center;color:var(--muted);font-size:.9rem;font-style:italic}
 footer button{display:block;margin:0 auto 12px;font-style:normal;font-size:.85rem;font-weight:600;background:none;border:1px solid var(--line);border-radius:999px;padding:8px 18px;color:var(--muted)}
 body{transition:background-color .8s,color .8s}
@@ -163,7 +165,7 @@ input.cat-name-edit{font:inherit;font-size:1.1rem;font-weight:700;letter-spacing
 <symbol id="jtree" viewBox="0 0 100 142" overflow="visible"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M50 140V92" stroke-width="8"/><path d="M50 96Q42 84 30 70" stroke-width="5"/><path d="M50 92Q58 80 70 62" stroke-width="5"/><path d="M50 92Q52 70 50 46" stroke-width="5"/><path d="M30 72Q22 62 15 55" stroke-width="3.5"/><path d="M70 62Q78 54 85 45" stroke-width="3.5"/></g>
 <use href="#tuft" x="13" y="51" width="30" height="30"/><use href="#tuft" x="57" y="43" width="30" height="30"/><use href="#tuft" x="33" y="23" width="34" height="34"/><use href="#tuft" x="3" y="41" width="24" height="24"/><use href="#tuft" x="74" y="30" width="24" height="24"/></symbol>
 </defs></svg>
-<div class="herowrap"><button class="mode" id="mode" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><span class="knob"><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g></svg><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></span></button>
+<div class="herowrap"><a href="/" class="back-link">← Dingle Games</a><button class="mode" id="mode" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><span class="knob"><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g></svg><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></span></button>
 <svg class="hero" viewBox="0 0 400 190" role="img" aria-label="Joshua trees against a desert sunset">
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset=".55" style="stop-color:var(--sky2)"/><stop offset="1" style="stop-color:var(--sky3)"/></linearGradient></defs>
 <rect width="400" height="190" fill="url(#sky)"/>
@@ -184,7 +186,7 @@ input.cat-name-edit{font:inherit;font-size:1.1rem;font-weight:700;letter-spacing
 <div id="cats"></div>
 <section class="newcat"><h3>Plant a new category</h3><div class="add"><input class="txt" id="newcat" type="text" maxlength="60" placeholder="Camp Kitchen, Spiky Snacks…" autocomplete="off" enterkeyhint="done"><button class="go" id="plant" type="button">Plant it</button></div></section>
 <div id="trail-party" hidden><p class="trail-label">On the trail</p><div id="trail-party-names"></div></div>
-<footer><button id="update-profile-btn" type="button">Update your trail name</button><button id="logout-btn" type="button">Switch hiker</button><button id="reset" type="button">Unpack everything</button>Stay hydrated, wanderer. The desert doesn’t refill itself.</footer>
+<footer><button id="update-profile-btn" type="button">Update your trail name</button><button id="logout-btn" type="button">Sign off</button><button id="reset" type="button">Unpack everything</button>Stay hydrated, wanderer. The desert doesn’t refill itself.</footer>
 </main>
 <div id="user-setup" hidden role="dialog" aria-label="Set up your trail name">
   <div id="user-panel">
@@ -294,6 +296,7 @@ var FIREBASE_CONFIG={
   appId:"1:867905031296:web:5ff80d7f72829b7ba96a65"
 };
 var state={cats:{},items:{}},store=null,live=false,catEls={},itemEls={};
+var presenceState={};
 var root=document.getElementById('cats');
 var modeBtn=document.getElementById('mode');
 /* ---- User identity ---- */
@@ -398,10 +401,11 @@ function render(){
   var s=document.getElementById('sync');
   s.textContent=live?'● Live with the caravan':'○ Saved on this device only';
   s.className='chip'+(live?' on':'');
-  // Trail party
+  // Trail party — live presence first, fall back to item contributors
   var trail={};
-  Object.keys(state.items).forEach(function(id){var it=state.items[id];if(it.addedBy){var k=it.addedBy.color+'|'+(it.addedBy.name||it.addedBy.initials);trail[k]=it.addedBy;}});
+  Object.keys(presenceState).forEach(function(sid){var u=presenceState[sid];if(u&&u.name){var k=u.color+'|'+u.name;trail[k]=u;}});
   if(currentUser){var ck=currentUser.color+'|'+currentUser.name.slice(0,8);trail[ck]={name:currentUser.name.slice(0,8),color:currentUser.color};}
+  if(Object.keys(trail).length===0){Object.keys(state.items).forEach(function(id){var it=state.items[id];if(it.addedBy){var k=it.addedBy.color+'|'+(it.addedBy.name||it.addedBy.initials);trail[k]=it.addedBy;}});}
   var pn=document.getElementById('trail-party-names');
   pn.innerHTML='';
   Object.keys(trail).forEach(function(k){var u=trail[k];var chip=document.createElement('span');chip.className='trail-chip';chip.textContent=u.name||u.initials;chip.style.color=u.color;chip.style.borderColor=u.color;pn.appendChild(chip);});
@@ -479,6 +483,19 @@ render();
       D.onValue(D.ref(fdb,'jt'),function(snap){
         var v=snap.val()||{};state.cats=v.cats||{};state.items=v.items||{};live=true;render();
       },function(){live=false;render()});
+      // ── Presence ──
+      var SID=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+      var presRef=D.ref(fdb,'jt/presence/'+SID);
+      D.onDisconnect(presRef).remove();
+      D.onValue(D.ref(fdb,'.info/connected'),function(snap){
+        if(snap.val()&&currentUser)D.set(presRef,{name:currentUser.name.slice(0,8),color:currentUser.color}).catch(function(){});
+      });
+      D.onValue(D.ref(fdb,'jt/presence'),function(snap){presenceState=snap.val()||{};render();});
+      window._updatePresence=function(){
+        if(!live)return;
+        if(currentUser)D.set(presRef,{name:currentUser.name.slice(0,8),color:currentUser.color}).catch(function(){});
+        else D.remove(presRef).catch(function(){});
+      };
     }).catch(useLocal);
   }
   timer=setTimeout(useLocal,8000);
@@ -520,18 +537,56 @@ render();
     if(!name){document.getElementById('user-name-input').focus();return}
     saveUser(name,selectedColor);
     modal.setAttribute('hidden','');
+    render();
+    if(window._updatePresence)window._updatePresence();
   };
   document.getElementById('user-name-input').onkeydown=function(e){
     if(e.key==='Enter'){e.preventDefault();document.getElementById('user-save-btn').click()}
   };
   document.getElementById('update-profile-btn').onclick=openUserModal;
-  document.getElementById('logout-btn').onclick=function(){currentUser=null;try{localStorage.removeItem(USER_KEY)}catch(e){}openUserModal();};
+  document.getElementById('logout-btn').onclick=function(){currentUser=null;try{localStorage.removeItem(USER_KEY)}catch(e){}if(window._updatePresence)window._updatePresence();render();};
 })();
 
 /* ---- Easter egg: Second Breakfast ---- */
-var sbEl=document.getElementById('second-breakfast'),sbOpenedAt=0;
-function openSecondBreakfast(){if(!sbEl.hidden)return;sbEl.hidden=false;sbOpenedAt=Date.now();document.body.style.overflow='hidden';}
-function closeSecondBreakfast(){if(sbEl.hidden||Date.now()-sbOpenedAt<400)return;sbEl.hidden=true;document.body.style.overflow='';}
+var sbEl=document.getElementById('second-breakfast'),sbOpenedAt=0,sbAudioCtx=null;
+function playSbSong(){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    var ctx=new AC();if(ctx.resume)ctx.resume();
+    sbAudioCtx=ctx;
+    // Delay/reverb
+    var dly=ctx.createDelay(0.6);var dlg=ctx.createGain();
+    dly.delayTime.value=0.24;dlg.gain.value=0.28;
+    dlg.connect(dly);dly.connect(dlg);dly.connect(ctx.destination);
+    // Master gain
+    var master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);master.connect(dlg);
+    // Shire-style melody: G A B D B A G D4 G A B D E D B A G (G major)
+    var mel=[
+      [392.00,0.32,0.00],[440.00,0.32,0.30],[493.88,0.32,0.60],
+      [587.33,0.50,0.90],[493.88,0.28,1.42],[440.00,0.28,1.72],
+      [392.00,0.45,2.00],[293.66,0.28,2.50],[392.00,0.28,2.80],
+      [440.00,0.32,3.10],[493.88,0.32,3.45],[587.33,0.32,3.80],
+      [659.25,0.45,4.15],[587.33,0.28,4.65],[493.88,0.28,4.95],
+      [440.00,0.32,5.25],[392.00,0.70,5.60]
+    ];
+    // Sparse bass (root notes every ~2 beats)
+    var bass=[[196.00,0.6,0.0],[196.00,0.6,2.0],[146.83,0.6,4.0]]; // G2 G2 D2
+    function note(freq,dur,t,type,vol){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type=type;o.frequency.value=freq;
+      g.gain.setValueAtTime(0.001,ctx.currentTime+t);
+      g.gain.linearRampToValueAtTime(vol,ctx.currentTime+t+0.04);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t+dur);
+      o.connect(g);g.connect(master);
+      o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+dur+0.15);
+    }
+    mel.forEach(function(n){note(n[0],n[1],n[2],'triangle',0.22);});
+    bass.forEach(function(n){note(n[0],n[1],n[2],'sine',0.12);});
+  }catch(e){}
+}
+function stopSbSong(){if(sbAudioCtx){try{sbAudioCtx.close();}catch(e){}sbAudioCtx=null;}}
+function openSecondBreakfast(){if(!sbEl.hidden)return;sbEl.hidden=false;sbOpenedAt=Date.now();document.body.style.overflow='hidden';playSbSong();}
+function closeSecondBreakfast(){if(sbEl.hidden||Date.now()-sbOpenedAt<400)return;sbEl.hidden=true;document.body.style.overflow='';stopSbSong();}
 sbEl.addEventListener('click',closeSecondBreakfast);
 document.addEventListener('keydown',function(e){if(!sbEl.hidden&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){e.preventDefault();closeSecondBreakfast();}});
 
