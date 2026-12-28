@@ -235,6 +235,7 @@ body {
   font-size: 0.88rem;
   letter-spacing: 2.5px;
   text-transform: uppercase;
+  text-decoration: none;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
   text-align: center;
