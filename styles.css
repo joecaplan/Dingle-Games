@@ -205,18 +205,20 @@ body {
 /* ── Lists ── */
 
 #lists.tab-content.active {
-  justify-content: center;
-  align-items: center;
+  justify-content: flex-start;
+  align-items: stretch;
   gap: 0;
-  padding: 2rem 1rem;
+  padding: 0;
 }
 
 #lists-landing {
+  flex: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 32px;
   justify-content: center;
   align-items: center;
+  padding: 2rem 1rem;
 }
 
 .list-card {
@@ -262,10 +264,10 @@ body {
 
 #lists-frame {
   flex: 1;
-  min-height: 0;
   border: none;
   width: 100%;
   display: block;
+  height: 100%;
   min-height: calc(100vh - 160px);
 }
 
