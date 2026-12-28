@@ -145,16 +145,13 @@
     /* ── Tile grid ── */
     #grid-wrap {
       margin-top: 14px;
-      width: 100%;
-      max-width: 512px;
-      overflow-x: auto;
       display: flex;
       justify-content: center;
     }
 
     #tile-grid {
       display: grid;
-      grid-template-columns: repeat(6, 64px);
+      grid-template-columns: repeat(12, 32px);
       gap: 2px;
       background: var(--gray);
       border: 2px solid var(--gray);
@@ -164,8 +161,8 @@
     }
 
     .tile-wrapper {
-      width: 64px;
-      height: 64px;
+      width: 32px;
+      height: 32px;
       overflow: hidden;
       background: #fff;
       cursor: pointer;
@@ -173,8 +170,8 @@
 
     .tile-wrapper canvas {
       display: block;
-      width: 64px;
-      height: 64px;
+      width: 32px;
+      height: 32px;
       transform-origin: center center;
       transition: transform 0.22s ease-out;
     }
